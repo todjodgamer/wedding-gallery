@@ -199,7 +199,8 @@ function pinHash(pin){let h=5381;const str="wg-pin:"+String(pin);
   return h.toString(36)+h2.toString(36)}
 function randomPin(){return String(Math.floor(1000+Math.random()*9000))}
 function submissionTxt(sub){const lines=[];
-  lines.push("Photo Selection — "+(sub.customer||"Customer"));
+  lines.push("Photo Selection — "+galleryNameOf(sub)+" gallery");
+  if(sub.customer&&normName(sub.customer)!==normName(galleryNameOf(sub)))lines.push("Customer: "+sub.customer);
   if(sub.studio)lines.push("Studio: "+sub.studio);
   lines.push("Date: "+new Date(sub.submittedAt||sub.date||Date.now()).toLocaleString("en-IN"));
   if(sub.note)lines.push("Customer ka note: "+sub.note);
@@ -208,6 +209,23 @@ function submissionTxt(sub){const lines=[];
     (c.files||[]).forEach((f,i)=>lines.push((i+1)+". "+f));lines.push("")});
   lines.push("Kul select hui: "+(sub.total!=null?sub.total:(sub.categories||[]).reduce((a,c)=>a+(c.files||[]).length,0))+" photos");
   return lines.join("\n")}
+function normName(x){return String(x||"").trim().toLowerCase()}
+function galleryNameOf(sub){return String((sub&&(sub.gallery||sub.customer))||"Customer").trim()||"Customer"}
+function groupSubmissions(list){
+  const map={},order=[];
+  (list||[]).slice().sort((a,b)=>new Date(b.submittedAt||b.date||0)-new Date(a.submittedAt||a.date||0))
+  .forEach(sub=>{const name=galleryNameOf(sub),key=normName(name);
+    if(!map[key]){map[key]={name:name,key:key,subs:[]};order.push(map[key])}
+    map[key].subs.push(sub)});
+  return order}
+function countForGallery(list,name){const key=normName(name);
+  return (list||[]).filter(sub=>normName(galleryNameOf(sub))===key).length}
+function waUrl(wa,text){return "https://wa.me/91"+wa+"?text="+encodeURIComponent(text)}
+function combinedSubmit(postFn,wa,text){
+  return Promise.resolve().then(postFn).then(d=>{
+    if(!d||!d.ok)throw new Error("bad");
+    return{confirmed:true,waUrl:waUrl(wa,text)}})
+  .catch(()=>({confirmed:false,waUrl:waUrl(wa,text)}))}
 function codeGs(adminKey){return [
 "const ADMIN_KEY = '"+adminKey+"';",
 "const SUB_FOLDER = 'Photo Selection Submissions';",
@@ -368,7 +386,7 @@ function renderAdmin(){
   '<div class="switch-row"><input type="checkbox" id="sWm" '+(s.wm?"checked":"")+'><label for="sWm">Photos par halka watermark lagao</label></div>'+
   '<div class="field"><label class="f">Watermark me kya likha ho</label><input type="text" id="sWmText" placeholder="Studio ka naam" value="'+esc(s.wmText)+'"></div>'+
   '<button class="btn btn-main" id="btnSaveSet">Save Karo</button>'+
-  '<div class="field" style="margin-top:22px"><label class="f">Tumhari Admin Key (Submissions dekhne ke liye)</label><div class="link-box" style="margin:0"><input type="text" id="sAdminKey" readonly value="'+esc(adminKey())+'"><button type="button" class="btn btn-ghost btn-sm" id="btnCopyKey">Copy</button></div></div></div>'+
+  '<div class="field" style="margin-top:22px"><label class="f">Tumhari Admin Key (Submissions dekhne ke liye)</label><div class="link-box" style="margin:0"><input type="text" id="sAdminKey" value="'+esc(adminKey())+'"><button type="button" class="btn btn-gold btn-sm" id="btnSaveKey">Key Save Karo</button><button type="button" class="btn btn-ghost btn-sm" id="btnCopyKey">Copy</button></div><p style="color:var(--muted);margin-top:8px;font-size:.92rem">Key badlo to neeche wala Ek Baar Ka Update code bhi nayi key se ban jayega — use Google setup me dobara paste karke naya version deploy karna hoga.</p></div></div>'+
   '<details class="update" id="updatePanel"><summary>Ek Baar Ka Update</summary>'+
   '<p style="margin-top:10px;color:var(--muted)">PIN, Submit aur Submissions wala system chalane ke liye ye naya code apne Google setup me ek baar daalna hai. Isse video files bhi gallery me aane lagengi.</p>'+
   '<ol><li>Neeche wala poora code copy karo.</li><li>Apna Google Apps Script project kholo, purana code mita kar ye paste karo.</li><li><b>Deploy → Manage deployments → pencil (edit) → Version: New version → Deploy</b> karo. Link wahi purani rahegi.</li><li>Phir yahan Submissions khol kar dekho — customer ki submit ki hui selection yahan dikhegi.</li></ol>'+
@@ -377,7 +395,11 @@ function renderAdmin(){
   '</main>';
   $("#catRows").appendChild(catRow("Wedding",""));
   $("#btnPinGen").onclick=()=>{$("#fPin").value=randomPin();toast("Naya PIN ban gaya")};
-  $("#btnCopyKey").onclick=()=>copyText(adminKey(),"Admin key copy ho gayi");
+  $("#btnCopyKey").onclick=()=>copyText($("#sAdminKey").value.trim()||adminKey(),"Admin key copy ho gayi");
+  $("#btnSaveKey").onclick=()=>{const k=$("#sAdminKey").value.trim();
+    if(!k){toast("Admin key khali nahi ho sakti");return}
+    localStorage.setItem("wg_adminkey",k);subsCache=null;subsPromise=null;$("#codeBox").value=codeGs(k);
+    toast("Admin key save ho gayi")};
   $("#btnCopyCode").onclick=()=>copyText(codeGs(adminKey()),"Code copy ho gaya, ab Google setup me paste karo");
   $$("[data-chip]").forEach(b=>b.onclick=()=>{const n=b.dataset.chip;
     if(n&&$$("#catRows .cat-name").some(i=>i.value.trim().toLowerCase()===n.toLowerCase())){toast(n+" pehle se hai");return}
@@ -425,12 +447,19 @@ function renderGalleries(){
   all.forEach(g=>{const link=buildLink(g);const d=document.createElement("div");d.className="gal-card";
     d.innerHTML="<h3>"+esc(g.customer)+'</h3><div class="gal-meta">'+new Date(g.created).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+(g.lim?" · Limit "+g.lim+" photos":"")+"</div>"+
     g.cats.map(c=>'<span class="tag">'+esc(c.n)+"</span>").join("")+(g.pin?'<div style="margin:8px 0;font-weight:600;color:var(--deep)">PIN: '+esc(g.pin)+"</div>":"")+
+    '<div class="gal-meta sub-count">Submissions: …</div>'+
     '<div class="link-box"><input type="text" readonly value="'+esc(link)+'"></div>'+
     '<div class="btn-row"><button class="btn btn-gold btn-sm act-copy">Link Copy Karo</button>'+
     '<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent("Namaste "+g.customer+" ji, aapki wedding photos ki gallery taiyaar hai. Is link ko khol kar apni pasand ki photos select kar dijiye:\n"+link+(g.pin?"\n\nGallery PIN: "+g.pin:""))+'">Link + PIN WhatsApp Bhejo</a>'+
     '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="'+esc(link)+'">Khud Dekho</a>'+
+    '<button class="btn btn-ghost btn-sm act-subs">Submissions Dekho</button>'+
     '<button class="btn btn-ghost btn-sm act-del" style="color:#a33">Delete</button></div>';
     d.querySelector(".act-copy").onclick=()=>copyText(link,"Link copy ho gayi, ab customer ko WhatsApp par bhej do");
+    d.querySelector(".act-subs").onclick=()=>{pendingSubFocus=normName(g.customer);
+      document.querySelector('.admin-nav button[data-v="subs"]').click()};
+    fetchSubmissions().then(list=>{const el=d.querySelector(".sub-count");
+      if(el)el.textContent="Submissions: "+countForGallery(list,g.customer)})
+      .catch(()=>{const el=d.querySelector(".sub-count");if(el)el.textContent="Submissions: —"});
     d.querySelector(".act-del").onclick=()=>{if(!confirm(g.customer+" ki gallery delete kar dein?"))return;
       localStorage.setItem(LS_GAL,JSON.stringify(loadJSON(LS_GAL,[]).filter(x=>x.id!==g.id)));renderGalleries();toast("Gallery delete ho gayi")};
     box.appendChild(d)})}
@@ -445,29 +474,46 @@ function jsonpUrl(url){return new Promise((res,rej)=>{
   sc.onerror=()=>{cleanup();rej(new Error("load"))};
   sc.src=url+(url.includes("?")?"&":"?")+"callback="+cb;
   document.head.appendChild(sc)})}
+let pendingSubFocus="",subsCache=null,subsPromise=null;
+function fetchSubmissions(){
+  if(subsCache)return Promise.resolve(subsCache);
+  if(subsPromise)return subsPromise;
+  subsPromise=jsonpUrl(SCRIPT_URL+"?action=submissions&key="+encodeURIComponent(adminKey()))
+    .then(d=>{if(!d||!d.ok)throw new Error("bad");subsCache=d.submissions||[];return subsCache})
+    .catch(e=>{subsPromise=null;throw e});
+  return subsPromise}
 function renderSubmissions(){
   const box=$("#subList");
   box.innerHTML='<div class="msg"><div class="spin"></div>Submissions aa rahi hain…</div>';
-  jsonpUrl(SCRIPT_URL+"?action=submissions&key="+encodeURIComponent(adminKey())).then(d=>{
-    if(!d||!d.ok)throw new Error("bad");
-    const list=d.submissions||[];
-    if(!list.length){box.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">Abhi koi submission nahi aayi hai. Customer gallery me selection karke "Submit Karo" dabayega to yahan dikhegi.</div>';return}
+  fetchSubmissions().then(list=>{
+    if(!list.length){box.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">Abhi koi submission nahi aayi hai. Customer gallery me selection karke "Submit Karo — WhatsApp Par Bhi Bhej Do" dabayega to uski gallery ke naam ke neeche yahan dikhegi.</div>';return}
     box.innerHTML="";
-    list.forEach(sub=>{const card=document.createElement("div");card.className="gal-card";
-      const when=new Date(sub.submittedAt||sub.date||Date.now()).toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
-      card.innerHTML="<h3>"+esc(sub.customer||"Customer")+'</h3><div class="gal-meta">'+when+" · Kul "+(sub.total||0)+" photos"+(sub.note?" · Note: "+esc(sub.note):"")+"</div>"+
-      (sub.categories||[]).map(c=>'<span class="tag">'+esc(c.name)+": "+(c.count!=null?c.count:(c.files||[]).length)+"</span>").join("")+
-      '<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--deep);font-weight:600">Photo ke naam dekho</summary><div class="sub-files">'+
-      esc((sub.categories||[]).map(c=>c.name+":\n"+(c.files||[]).map((f,i)=>(i+1)+". "+f).join("\n")).join("\n\n"))+"</div></details>"+
-      '<div class="btn-row" style="margin-top:12px"><button class="btn btn-gold btn-sm act-txt">TXT Download</button>'+
-      '<button class="btn btn-ghost btn-sm act-copy">List Copy</button></div>';
-      card.querySelector(".act-txt").onclick=()=>{
-        const blob=new Blob([submissionTxt(sub)],{type:"text/plain;charset=utf-8"});
-        const a=document.createElement("a");a.href=URL.createObjectURL(blob);
-        a.download=(sub.customer||"Customer")+" - Photo Selection.txt";a.click();
-        setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("TXT file download ho gayi")};
-      card.querySelector(".act-copy").onclick=()=>copyText(submissionTxt(sub),"Selection list copy ho gayi");
-      box.appendChild(card)});
+    groupSubmissions(list).forEach(grp=>{
+      const sec=document.createElement("div");sec.className="gal-card";sec.id="subgrp-"+grp.key.replace(/[^a-z0-9]+/g,"-");
+      sec.innerHTML="<h3>"+esc(grp.name)+" gallery</h3>"+
+      '<div class="gal-meta">'+grp.subs.length+" submission"+(grp.subs.length>1?"s":"")+" · sabse nayi upar</div>";
+      grp.subs.forEach(sub=>{
+        const card=document.createElement("div");
+        card.style.cssText="border-top:1px solid var(--line,#e5d9bd);padding:14px 0 4px;margin-top:10px";
+        const when=new Date(sub.submittedAt||sub.date||Date.now()).toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
+        card.innerHTML='<div class="gal-meta">'+when+" · Kul "+(sub.total||0)+" photos"+(sub.customer&&normName(sub.customer)!==grp.key?" · "+esc(sub.customer):"")+(sub.note?" · Note: "+esc(sub.note):"")+"</div>"+
+        (sub.categories||[]).map(c=>'<span class="tag">'+esc(c.name)+": "+(c.count!=null?c.count:(c.files||[]).length)+"</span>").join("")+
+        '<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--deep);font-weight:600">Photo ke naam dekho</summary><div class="sub-files">'+
+        esc((sub.categories||[]).map(c=>c.name+":\n"+(c.files||[]).map((f,i)=>(i+1)+". "+f).join("\n")).join("\n\n"))+"</div></details>"+
+        '<div class="btn-row" style="margin-top:12px"><button class="btn btn-gold btn-sm act-txt">TXT Download</button>'+
+        '<button class="btn btn-ghost btn-sm act-copy">List Copy</button></div>';
+        card.querySelector(".act-txt").onclick=()=>{
+          const blob=new Blob([submissionTxt(sub)],{type:"text/plain;charset=utf-8"});
+          const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+          a.download=galleryNameOf(sub)+" - Photo Selection.txt";a.click();
+          setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("TXT file download ho gayi")};
+        card.querySelector(".act-copy").onclick=()=>copyText(submissionTxt(sub),"Selection list copy ho gayi");
+        sec.appendChild(card)});
+      box.appendChild(sec)});
+    if(pendingSubFocus){const el=document.getElementById("subgrp-"+pendingSubFocus.replace(/[^a-z0-9]+/g,"-"));
+      pendingSubFocus="";
+      if(el){el.scrollIntoView({behavior:"smooth",block:"start"});
+        el.style.outline="2px solid var(--gold,#c39a3b)";setTimeout(()=>el.style.outline="",2500)}}
   }).catch(()=>{box.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">Submissions abhi load nahi ho rahi. Pehle Settings me <b>Ek Baar Ka Update</b> wala naya code apne Google setup me paste karke naya version deploy karo, phir yahan dobara dekho.</div>'});
 }
 
@@ -655,7 +701,7 @@ function renderCustomerGallery(p){
   $("#lb").addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;
     if(Math.abs(dx)>50)(dx<0?$("#lbNext"):$("#lbPrev")).click();tx=null},{passive:true});
   /* selection send */
-  function selectionText(){const lines=["Namaste, main "+customer+" — meri select ki hui photos:",""];let total=0;
+  function selectionText(){const lines=["Photo Selection — "+customer+" gallery","Namaste, main "+customer+" — meri select ki hui photos:",""];let total=0;
     state.cats.forEach((c,ci)=>{const sel=c.files.filter(f=>selected.has(ci+":"+f.id));
       if(!sel.length)return;total+=sel.length;
       lines.push(c.name+" ("+sel.length+" photos):");
@@ -677,35 +723,35 @@ function renderCustomerGallery(p){
     '<div class="field"><label class="f">Kuch kehna hai to yahan likho (optional)</label><textarea id="revNote" placeholder="e.g. Album ke cover ke liye pehli wali photo rakhna"></textarea></div>'+
     '<div class="err" id="revErr"></div>'+
     '<div class="btn-row"><button class="btn btn-ghost" id="revBack">Wapas — Aur Photo Chuno</button>'+
-    '<button class="btn btn-wa" id="revWa">WhatsApp Par Bhejo</button>'+
-    '<button class="btn btn-gold" id="revSubmit">Submit Karo</button></div>';
+    '<button class="btn btn-wa" id="revSubmit" style="flex:1">Submit Karo — WhatsApp Par Bhi Bhej Do</button></div>'+
+    '<p style="color:var(--muted);margin-top:10px;font-size:.92rem;text-align:center">Ek hi button se selection photographer ke paas submit bhi hogi aur WhatsApp par bhi chali jayegi.</p>';
     $("#review").classList.add("open");document.body.style.overflow="hidden";$("#review").scrollTop=0;
     $("#revBack").onclick=closeReview;
-    $("#revWa").onclick=()=>window.open("https://wa.me/91"+wa+"?text="+encodeURIComponent(selectionText().txt),"_blank");
     $("#revSubmit").onclick=submitSelection}
   function closeReview(){$("#review").classList.remove("open");document.body.style.overflow=""}
   function submitSelection(){const btn=$("#revSubmit");btn.disabled=true;btn.textContent="Bhej rahe hain…";
-    const groups=groupedSelection();
-    const payload={customer:($("#revName").value.trim()||customer),studio:studio,
+    const groups=groupedSelection();const s=selectionText();
+    const payload={gallery:customer,customer:($("#revName").value.trim()||customer),studio:studio,
       note:$("#revNote").value.trim(),submittedAt:new Date().toISOString(),
       total:groups.reduce((a,g)=>a+g.count,0),
       categories:groups.map(g=>({name:g.name,count:g.count,files:g.files}))};
-    fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})
-    .then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error("bad");showDone(true)})
-    .catch(()=>{btn.disabled=false;btn.textContent="Submit Karo";
-      const err=$("#revErr");
-      err.innerHTML="Submit confirm nahi ho paya. Ek baar phir <b>Submit Karo</b> dabao, ya <b>WhatsApp Par Bhejo</b> se selection bhej do — dono se photographer ko list mil jayegi.";
-      err.style.display="block";err.scrollIntoView({behavior:"smooth",block:"center"})})}
-  function showDone(confirmed){const s=selectionText();
+    const win=window.open("","_blank");
+    combinedSubmit(()=>fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}).then(r=>r.json()),wa,s.txt)
+    .then(res=>{
+      if(win&&!win.closed)win.location.href=res.waUrl;
+      showDone(res.confirmed,res.waUrl)})}
+  function showDone(confirmed,waLink){const s=selectionText();
     $("#reviewIn").innerHTML='<div style="text-align:center;padding:40px 0"><div class="fn-label">Dhanyavaad</div>'+
-    '<h2 style="font-size:3rem">Selection mil gayi hai</h2>'+
-    '<p style="color:var(--muted);margin:12px auto 26px;max-width:460px">Tumhari <b>'+s.total+' photos</b> ki selection photographer ke paas pahunch gayi hai. Album banne par wo tumhe bata dega.</p>'+
-    '<div class="btn-row" style="max-width:560px;margin:0 auto">'+
-    '<button class="btn btn-wa" id="doneWa">WhatsApp Par Bhi Bhejo</button>'+
+    '<h2 style="font-size:3rem">Selection bhej di gayi hai</h2>'+
+    (confirmed
+      ?'<p style="color:var(--muted);margin:12px auto 26px;max-width:460px">Tumhari <b>'+s.total+' photos</b> ki selection photographer ko mil gayi hai, aur WhatsApp bhi khul gaya hai — wahan <b>Send</b> daba dena. Album banne par photographer tumhe bata dega.</p>'
+      :'<p style="color:var(--muted);margin:12px auto 26px;max-width:460px">WhatsApp khul gaya hai — wahan <b>Send</b> dabate hi tumhari <b>'+s.total+' photos</b> ki list photographer ko mil jayegi.</p>'+
+       '<div class="err" style="display:block;text-align:left">Backend submit abhi chalu nahi hai (photographer ka ek baar ka update baaki hai), isliye selection abhi WhatsApp se hi gayi hai. Photographer ko WhatsApp par bata do ki selection bhej di hai.</div>')+
+    '<div class="btn-row" style="max-width:560px;margin:18px auto 0">'+
+    '<a class="btn btn-wa" target="_blank" rel="noopener" href="'+esc(waLink||waUrl(wa,s.txt))+'">WhatsApp Phir Se Kholo</a>'+
     '<button class="btn btn-ghost" id="doneBack">Selection Badalni Hai</button></div>'+
-    '<p style="color:var(--muted);margin-top:16px;font-size:.92rem">Selection badal kar dobara submit kar sakte ho, nayi wali hi final mani jayegi.</p></div>';
+    '<p style="color:var(--muted);margin-top:16px;font-size:.92rem">Selection badal kar dobara bhej sakte ho, nayi wali hi final mani jayegi.</p></div>';
     $("#review").scrollTop=0;
-    $("#doneWa").onclick=()=>window.open("https://wa.me/91"+wa+"?text="+encodeURIComponent(s.txt),"_blank");
     $("#doneBack").onclick=closeReview}
   $("#btnSend").onclick=openReview;
   $("#btnCopyList").onclick=()=>{const s=selectionText();
