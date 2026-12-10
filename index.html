@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wedding Photo Selection</title>
+<meta name="description" content="Wedding photo selection gallery">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f7f0e1;--surface:#fffaf0;--ink:#3d2417;--muted:#8a6f57;--accent:#b97a12;--accent2:#5c6b35;--gold:#c39a3b;--line:#e3d3ae;--deep:#4a2c14}
+body[data-theme="haldi"]{--bg:#fdf3d8;--surface:#fffaf0;--ink:#4a2f10;--muted:#96702f;--accent:#d98e04;--accent2:#5c6b35;--gold:#c99327;--line:#ecd9a3;--deep:#6b4305}
+body[data-theme="mehndi"]{--bg:#eef3e4;--surface:#fbfaf0;--ink:#22331c;--muted:#68785a;--accent:#3f6b2f;--accent2:#8a5a2b;--gold:#b08a3e;--line:#cfdcba;--deep:#1e3a1a}
+body[data-theme="sangeet"]{--bg:#f7eaf2;--surface:#fff8fb;--ink:#3d1830;--muted:#8a5f7c;--accent:#a02c6d;--accent2:#5b2a6e;--gold:#c39a3b;--line:#e8c9da;--deep:#4a1440}
+body[data-theme="prewedding"]{--bg:#fbf0ec;--surface:#fffaf7;--ink:#4a2c28;--muted:#9a746c;--accent:#c26d5c;--accent2:#7d8b6a;--gold:#c39a3b;--line:#eed2c8;--deep:#6e3a30}
+body[data-theme="wedding"]{--bg:#f8efe3;--surface:#fffaf2;--ink:#3d1a14;--muted:#8a6558;--accent:#7d1f1f;--accent2:#a86a12;--gold:#b98a2f;--line:#e6d2b8;--deep:#571414}
+body[data-theme="reception"]{--bg:#eceff5;--surface:#fbfcfe;--ink:#1c2740;--muted:#64718c;--accent:#24365e;--accent2:#8a6d2f;--gold:#b08a3e;--line:#ccd4e4;--deep:#16233f}
+body[data-theme="engagement"]{--bg:#faf1e8;--surface:#fffaf4;--ink:#453026;--muted:#977a68;--accent:#b07a4f;--accent2:#c28a94;--gold:#c39a3b;--line:#ecd8c4;--deep:#6b4630}
+html{scroll-behavior:smooth}
+body{font-family:'Jost',system-ui,sans-serif;background:var(--bg);color:var(--ink);transition:background .6s ease,color .6s ease;min-height:100vh;background-image:radial-gradient(rgba(160,120,60,.05) 1px,transparent 1px);background-size:22px 22px}
+h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit;font-size:1rem}
+.hidden{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+/* ---------- ADMIN ---------- */
+.admin-top{border-bottom:1px solid var(--line);background:var(--surface)}
+.admin-top .wrap{display:flex;align-items:center;gap:18px;padding-top:16px;padding-bottom:16px;flex-wrap:wrap}
+.brand{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:700;color:var(--deep);line-height:1}
+.brand small{display:block;font-family:'Jost',sans-serif;font-size:.62rem;letter-spacing:.32em;color:var(--gold);font-weight:600;margin-top:4px}
+.admin-nav{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.admin-nav button{background:none;border:1px solid var(--line);color:var(--ink);padding:10px 18px;border-radius:999px;font-size:.95rem;min-height:44px}
+.admin-nav button.on{background:var(--deep);color:#fff8ea;border-color:var(--deep)}
+.admin-main{padding:34px 0 70px}
+.admin-main h1{font-size:clamp(2.2rem,6vw,3.4rem);color:var(--deep);line-height:1.05}
+.lead{color:var(--muted);margin:10px 0 26px;font-size:1.05rem;max-width:640px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:24px;box-shadow:0 10px 30px rgba(80,50,10,.07)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+label.f{display:block;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:7px}
+input[type=text],input[type=tel],input[type=number],input[type=url]{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);min-height:48px}
+input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.field{margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.chips button{border:1px dashed var(--gold);background:none;color:var(--deep);padding:9px 16px;border-radius:999px;min-height:42px;font-size:.95rem}
+.chips button:active{transform:scale(.97)}
+.cat-row{display:grid;grid-template-columns:180px 1fr 44px;gap:10px;margin-bottom:10px;align-items:center}
+@media(max-width:640px){.cat-row{grid-template-columns:1fr 44px}.cat-row .cat-link{grid-column:1/-1}}
+.cat-row .rm{width:44px;height:48px;border:1px solid var(--line);background:none;border-radius:4px;color:#a33;font-size:1.1rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:4px;padding:15px 26px;font-size:1.02rem;font-weight:600;min-height:52px;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn:active{transform:scale(.98)}
+.btn-main{background:var(--deep);color:#fff6e3;width:100%;font-size:1.12rem;letter-spacing:.02em}
+.btn-gold{background:var(--gold);color:#fff}
+.btn-wa{background:#1faa55;color:#fff}
+.btn-ghost{background:none;border:1px solid var(--gold);color:var(--deep)}
+.btn-sm{padding:11px 18px;min-height:46px;font-size:.95rem}
+.err{background:#fdecec;border:1px solid #e5a3a3;color:#7d1f1f;padding:13px 16px;border-radius:4px;margin:14px 0;display:none}
+.success{margin-top:22px;border:1px solid var(--gold);background:linear-gradient(180deg,#fffdf6,var(--surface));padding:24px;border-radius:6px;display:none}
+.success h2{font-size:2rem;color:var(--deep)}
+.link-box{display:flex;gap:10px;margin:16px 0;flex-wrap:wrap}
+.link-box input{flex:1;min-width:220px;font-size:.9rem;color:var(--muted)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn-row .btn{flex:1;min-width:170px}
+.gal-card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:20px;margin-bottom:16px;box-shadow:0 8px 24px rgba(80,50,10,.06)}
+.gal-card h3{font-size:1.6rem;color:var(--deep)}
+.gal-meta{color:var(--muted);font-size:.92rem;margin:4px 0 12px}
+.tag{display:inline-block;border:1px solid var(--gold);color:var(--deep);border-radius:999px;padding:3px 12px;font-size:.82rem;margin:0 6px 6px 0}
+.switch-row{display:flex;align-items:center;gap:12px;margin:14px 0}
+.switch-row input{width:22px;height:22px;accent-color:var(--accent)}
+/* ---------- CUSTOMER ---------- */
+.toran{height:54px;overflow:hidden;position:relative}
+.toran svg{display:block;width:100%;height:54px}
+.cust-head{text-align:center;padding:8px 18px 6px;animation:rise .7s ease both}
+.fn-label{letter-spacing:.42em;font-size:.72rem;font-weight:600;color:var(--accent);text-transform:uppercase}
+.cust-head h1{font-size:clamp(2.8rem,10vw,5rem);line-height:1;color:var(--deep);font-weight:700}
+.cust-name{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(1.25rem,4.5vw,1.7rem);color:var(--muted)}
+.rule{display:flex;align-items:center;gap:12px;justify-content:center;margin:16px auto;max-width:340px;color:var(--gold)}
+.rule:before,.rule:after{content:"";height:1px;flex:1;background:var(--gold);opacity:.7}
+.rule span{transform:rotate(45deg);width:8px;height:8px;background:var(--gold);display:block}
+.stats{display:flex;gap:26px;justify-content:center;color:var(--muted);font-size:.98rem;flex-wrap:wrap}
+.stats b{color:var(--deep);font-size:1.15rem}
+.howto{margin:18px auto 4px;max-width:520px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:11px 20px;font-size:.98rem;color:var(--deep)}
+.sound-btn{position:fixed;top:14px;right:14px;z-index:60;background:var(--surface);border:1px solid var(--gold);color:var(--deep);border-radius:999px;padding:10px 16px;min-height:44px;font-size:.88rem;font-weight:600;box-shadow:0 6px 18px rgba(80,50,10,.15)}
+.cats{display:flex;gap:14px;overflow-x:auto;padding:22px 18px 8px;scrollbar-width:none;max-width:1180px;margin:0 auto}
+.cats::-webkit-scrollbar{display:none}
+.cat-card{flex:0 0 150px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 8px 12px;text-align:center;transition:transform .25s,box-shadow .25s,border-color .25s;color:var(--ink)}
+.cat-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:3px;background:#e9dcc0;display:block}
+.cat-card .cn{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700;color:var(--deep);margin-top:8px;line-height:1.1}
+.cat-card .cc{color:var(--muted);font-size:.85rem}
+.cat-card.on{border-color:var(--gold);box-shadow:0 12px 28px rgba(120,80,10,.22);transform:translateY(-3px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:18px;padding:20px 18px 130px;max-width:1180px;margin:0 auto}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,1fr);gap:13px;padding-left:13px;padding-right:13px}}
+.tile{background:#fffdf7;padding:8px 8px 14px;border:1px solid #e8dcc2;box-shadow:0 8px 22px rgba(80,50,10,.13);position:relative;opacity:0;transform:translateY(22px);transition:opacity .55s ease,transform .55s ease,box-shadow .3s}
+.tile.in{opacity:1;transform:none}
+.tile:hover{transform:translateY(-3px)}
+.tile .ph{position:relative;border:1px solid var(--gold);outline:3px solid #fffdf7;outline-offset:-4px;overflow:hidden;background:#eadfc6}
+.tile img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
+.shield{position:absolute;inset:0;z-index:2}
+.wm{position:absolute;inset:-40%;z-index:3;pointer-events:none;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;transform:rotate(-24deg);opacity:.16;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.05rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.heart{position:absolute;right:8px;bottom:8px;z-index:5;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.85);background:rgba(255,252,244,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 5px 14px rgba(60,35,5,.3);transition:transform .18s}
+.heart svg{width:24px;height:24px;fill:none;stroke:#a33b3b;stroke-width:2}
+.tile.sel{box-shadow:0 0 0 2px var(--gold),0 14px 32px rgba(160,110,10,.35)}
+.tile.sel .heart{background:#c0392b}
+.tile.sel .heart svg{fill:#fff;stroke:#fff}
+.heart.pop{animation:pop .35s ease}
+@keyframes pop{40%{transform:scale(1.35)}}
+.badge{position:absolute;left:8px;top:8px;z-index:5;background:var(--gold);color:#fff;font-size:.72rem;font-weight:600;letter-spacing:.06em;padding:5px 10px;border-radius:999px;display:none}
+.tile.sel .badge{display:block}
+.catlab{position:absolute;left:8px;bottom:8px;z-index:5;background:rgba(40,25,10,.62);color:#fff6e3;font-size:.75rem;padding:4px 10px;border-radius:999px}
+.play{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.play span{width:56px;height:56px;border-radius:50%;background:rgba(30,18,8,.55);display:flex;align-items:center;justify-content:center}
+.play svg{width:22px;height:22px;fill:#fff;margin-left:3px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--gold);padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.bar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar .cnt{font-weight:600;color:var(--deep);font-size:1.02rem;margin-right:auto}
+.bar .btn{padding:13px 20px;min-height:50px}
+@media(max-width:640px){.bar .btn{flex:1;padding:13px 10px;font-size:.92rem}.bar .cnt{width:100%;text-align:center;margin:0}}
+.msg{text-align:center;color:var(--muted);padding:60px 20px;font-size:1.05rem}
+.spin{width:42px;height:42px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;margin:0 auto 16px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:80;background:rgba(24,14,7,.96);display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px}
+.lb.open{display:flex;animation:fade .3s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.lb-frame{background:#fffdf7;padding:10px 10px 16px;max-width:min(94vw,760px);box-shadow:0 24px 60px rgba(0,0,0,.5);animation:zoom .35s ease;position:relative}
+@keyframes zoom{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.lb-frame img,.lb-frame video{max-width:100%;max-height:68vh;display:block;margin:0 auto;-webkit-touch-callout:none;user-select:none}
+.lb-count{color:#e8d9b8;margin:14px 0 4px;letter-spacing:.14em}
+.lb-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;font-size:1.5rem;z-index:5}
+.lb-prev{left:12px}.lb-next{right:12px}
+.lb-close{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;font-size:1.2rem;z-index:5}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(16px);background:var(--deep);color:#fff6e3;padding:13px 22px;border-radius:999px;z-index:90;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center;font-size:.96rem}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.tile{opacity:1;transform:none}}
+</style>
+</head>
+<body data-theme="wedding">
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzRhIEwlCCDEdGQFeU0rYs7z4rstzDcBRHz2DAR0vDKPSFcMqPuVzSXGqtvSeJgSNrc/exec";
+const PRESETS=["Haldi","Mehndi","Sangeet","Pre-Wedding","Wedding","Reception","Engagement"];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200)}
+function copyText(txt,ok){const done=()=>toast(ok||"Link copy ho gayi");
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(()=>fallback())}else fallback();
+  function fallback(){const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("Copy nahi hua, link par long-press karke copy karo")}ta.remove()}}
+function folderIdFrom(v){v=String(v||"").trim();if(!v)return "";
+  let m=v.match(/folders\/([A-Za-z0-9_-]{10,})/)||v.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+  if(m)return m[1]; if(/^[A-Za-z0-9_-]{10,}$/.test(v))return v; return ""}
+function themeKey(name){const n=String(name||"").toLowerCase();
+  if(n.includes("haldi"))return"haldi"; if(n.includes("mehndi")||n.includes("mehendi"))return"mehndi";
+  if(n.includes("sangeet"))return"sangeet"; if(n.includes("pre"))return"prewedding";
+  if(n.includes("reception"))return"reception"; if(n.includes("engag"))return"engagement"; return"wedding"}
+const FN_LABEL={haldi:"Haldi Ceremony",mehndi:"Mehndi Ceremony",sangeet:"Sangeet Night",prewedding:"Pre-Wedding",wedding:"Wedding Day",reception:"Reception",engagement:"Engagement"};
+function toranSVG(theme){
+  let s='<svg viewBox="0 0 1200 54" preserveAspectRatio="none" aria-hidden="true">';
+  const cols={haldi:["#e8a317","#f2c14e","#5c6b35"],mehndi:["#3f6b2f","#7a9a4e","#b08a3e"],sangeet:["#a02c6d","#e8a317","#5b2a6e"],prewedding:["#e5a9a0","#c26d5c","#7d8b6a"],wedding:["#7d1f1f","#c39a3b","#a86a12"],reception:["#24365e","#b08a3e","#64718c"],engagement:["#c28a94","#e8c39a","#b07a4f"]}[theme]||["#7d1f1f","#c39a3b","#a86a12"];
+  for(let x=14;x<1200;x+=42){const drop=16+((x/42)%3)*9;
+    s+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="'+drop+'" stroke="'+cols[2]+'" stroke-width="1.4"/>';
+    for(let r=0;r<8;r++){const a=r*Math.PI/4;s+='<circle cx="'+(x+Math.cos(a)*7)+'" cy="'+(drop+8+Math.sin(a)*7)+'" r="5.2" fill="'+cols[r%2]+'" opacity=".92"/>'}
+    s+='<circle cx="'+x+'" cy="'+(drop+8)+'" r="4" fill="'+cols[2]+'"/>'}
+  return s+"</svg>"}
+
+/* ================= ADMIN ================= */
+const LS_SET="wg_settings",LS_GAL="wg_galleries";
+function loadJSON(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function settings(){return Object.assign({studio:"",wa:"9548486659",wm:true,wmText:""},loadJSON(LS_SET,{}))}
+function buildLink(g){const q=new URLSearchParams();
+  q.set("cats",JSON.stringify(g.cats)); q.set("c",g.customer);
+  if(g.studio)q.set("st",g.studio); if(g.wa)q.set("w",g.wa);
+  if(g.lim)q.set("lim",g.lim); q.set("wk",g.wk?"1":"0");
+  if(g.wk&&g.wmText)q.set("wt",g.wmText);
+  return location.origin+location.pathname+"#"+q.toString()}
+function catRow(name,link){const d=document.createElement("div");d.className="cat-row";
+  d.innerHTML='<input type="text" class="cat-name" placeholder="Function ka naam" value="'+esc(name||"")+'">'+
+  '<input type="url" class="cat-link" placeholder="Drive folder ki link yahan daalo" value="'+esc(link||"")+'">'+
+  '<button type="button" class="rm" title="Hatao" aria-label="Category hatao">✕</button>';
+  d.querySelector(".rm").onclick=()=>{if($$("#catRows .cat-row").length>1)d.remove();else toast("Kam se kam ek function chahiye")};
+  return d}
+function renderAdmin(){
+  document.body.dataset.theme="wedding"; document.title="Wedding Gallery Studio — Admin";
+  const s=settings();
+  $("#app").innerHTML=
+  '<header class="admin-top"><div class="wrap"><div class="brand">Wedding Gallery Studio<small>PHOTOGRAPHER ADMIN PANEL</small></div>'+
+  '<nav class="admin-nav"><button data-v="create" class="on">Gallery Banao</button><button data-v="list">Meri Galleries</button><button data-v="set">Settings</button></nav></div></header>'+
+  '<main class="admin-main wrap">'+
+  '<section id="v-create"><h1>Customer Gallery Banao</h1><p class="lead">Bas customer ka naam likho, har function ke folder ki Drive link daalo, aur gallery bana kar ek hi link customer ko bhej do. Customer ko sirf uski gallery dikhegi.</p>'+
+  '<div class="card"><div class="grid2">'+
+  '<div class="field"><label class="f">Customer / Couple ka Naam *</label><input type="text" id="fCustomer" placeholder="e.g. Rahul &amp; Priya"></div>'+
+  '<div class="field"><label class="f">Tumhare Studio ka Naam</label><input type="text" id="fStudio" placeholder="e.g. Sharma Studio" value="'+esc(s.studio)+'"></div></div>'+
+  '<label class="f">Functions — har function ke folder ki link *</label>'+
+  '<p style="color:var(--muted);font-size:.94rem">Drive me har function ka alag folder banao (Haldi, Mehndi, Wedding...). Har folder ki sharing <b>"Anyone with the link"</b> rakho, warna customer ko photos nahi dikhengi.</p>'+
+  '<div class="chips">'+PRESETS.map(p=>'<button type="button" data-chip="'+p+'">+ '+p+'</button>').join("")+'<button type="button" data-chip="">+ Custom</button></div>'+
+  '<div id="catRows"></div>'+
+  '<div class="grid2" style="margin-top:14px">'+
+  '<div class="field"><label class="f">Kitni photo select kar sakta hai (optional)</label><input type="number" id="fLim" min="1" placeholder="Khali chhodo = koi limit nahi"></div>'+
+  '<div class="field"><label class="f">Tumhara WhatsApp Number</label><input type="tel" id="fWa" value="'+esc(s.wa)+'" placeholder="9548486659"></div></div>'+
+  '<div class="err" id="fErr"></div>'+
+  '<button class="btn btn-main" id="btnCreate">Gallery Banao</button>'+
+  '<div class="success" id="success"><h2>Gallery ban gayi</h2><p style="color:var(--muted);margin-top:6px">Yehi ek link customer ko bhejo — isse seedha uski gallery khulegi, saare function ek hi link me.</p>'+
+  '<div class="link-box"><input type="text" id="successLink" readonly></div>'+
+  '<div class="btn-row"><button class="btn btn-gold" id="btnCopy">Link Copy Karo</button>'+
+  '<a class="btn btn-wa" id="btnWa" target="_blank" rel="noopener">WhatsApp Bhejo</a>'+
+  '<a class="btn btn-ghost" id="btnPrev" target="_blank" rel="noopener">Khud Dekho</a></div></div>'+
+  '</div></section>'+
+  '<section id="v-list" class="hidden"><h1>Meri Galleries</h1><p class="lead">Tumhari banayi hui saari galleries. Kisi ka bhi link dobara copy karke customer ko bhej sakte ho.</p><div id="galList"></div></section>'+
+  '<section id="v-set" class="hidden"><h1>Settings</h1><p class="lead">Ye cheezein ek baar bhar do, har gallery me apne aap aa jayengi.</p>'+
+  '<div class="card"><div class="grid2">'+
+  '<div class="field"><label class="f">Studio ka Naam</label><input type="text" id="sStudio" value="'+esc(s.studio)+'"></div>'+
+  '<div class="field"><label class="f">WhatsApp Number</label><input type="tel" id="sWa" value="'+esc(s.wa)+'"></div></div>'+
+  '<div class="switch-row"><input type="checkbox" id="sWm" '+(s.wm?"checked":"")+'><label for="sWm">Photos par halka watermark lagao</label></div>'+
+  '<div class="field"><label class="f">Watermark me kya likha ho</label><input type="text" id="sWmText" placeholder="Studio ka naam" value="'+esc(s.wmText)+'"></div>'+
+  '<button class="btn btn-main" id="btnSaveSet">Save Karo</button></div></section>'+
+  '</main>';
+  $("#catRows").appendChild(catRow("Wedding",""));
+  $$("[data-chip]").forEach(b=>b.onclick=()=>{const n=b.dataset.chip;
+    if(n&&$$("#catRows .cat-name").some(i=>i.value.trim().toLowerCase()===n.toLowerCase())){toast(n+" pehle se hai");return}
+    const r=catRow(n,"");$("#catRows").appendChild(r);r.querySelector(n?".cat-link":".cat-name").focus()});
+  $$(".admin-nav button").forEach(b=>b.onclick=()=>{
+    $$(".admin-nav button").forEach(x=>x.classList.toggle("on",x===b));
+    ["create","list","set"].forEach(v=>$("#v-"+v).classList.toggle("hidden",v!==b.dataset.v));
+    if(b.dataset.v==="list")renderGalleries()});
+  $("#btnSaveSet").onclick=()=>{localStorage.setItem(LS_SET,JSON.stringify({
+    studio:$("#sStudio").value.trim(),wa:$("#sWa").value.replace(/\D/g,"").slice(-10),
+    wm:$("#sWm").checked,wmText:$("#sWmText").value.trim()}));
+    $("#fStudio").value=$("#sStudio").value.trim();$("#fWa").value=$("#sWa").value.trim();toast("Settings save ho gayi")};
+  $("#btnCreate").onclick=()=>{
+    const err=$("#fErr");err.style.display="none";
+    const customer=$("#fCustomer").value.trim();
+    const cats=[];let bad="";
+    $$("#catRows .cat-row").forEach(r=>{const n=r.querySelector(".cat-name").value.trim();
+      const l=r.querySelector(".cat-link").value.trim();if(!n&&!l)return;
+      const f=folderIdFrom(l);if(!n||!f){bad="Har function ka naam aur uske folder ki sahi Drive link daalo.";return}
+      cats.push({n:n,f:f})});
+    if(!customer)bad="Customer ka naam likho.";
+    else if(!cats.length&&!bad)bad="Kam se kam ek function ki Drive link daalo.";
+    if(bad){err.textContent=bad;err.style.display="block";err.scrollIntoView({behavior:"smooth",block:"center"});return}
+    const st=settings();
+    const g={id:Date.now(),customer:customer,studio:$("#fStudio").value.trim(),
+      wa:$("#fWa").value.replace(/\D/g,"").slice(-10),lim:parseInt($("#fLim").value)||0,
+      wk:st.wm,wmText:st.wmText||$("#fStudio").value.trim(),cats:cats,created:new Date().toISOString()};
+    const all=loadJSON(LS_GAL,[]);all.unshift(g);localStorage.setItem(LS_GAL,JSON.stringify(all));
+    localStorage.setItem(LS_SET,JSON.stringify(Object.assign(st,{studio:g.studio,wa:g.wa})));
+    const link=buildLink(g);
+    $("#successLink").value=link;
+    $("#btnWa").href="https://wa.me/?text="+encodeURIComponent("Namaste "+customer+" ji, aapki wedding photos ki gallery taiyaar hai. Is link ko khol kar apni pasand ki photos select kar dijiye:\n"+link);
+    $("#btnPrev").href=link;
+    $("#btnCopy").onclick=()=>copyText(link,"Link copy ho gayi, ab customer ko WhatsApp par bhej do");
+    const sc=$("#success");sc.style.display="block";sc.scrollIntoView({behavior:"smooth"});
+    toast("Gallery ban gayi")};
+}
+function renderGalleries(){
+  const all=loadJSON(LS_GAL,[]),box=$("#galList");
+  if(!all.length){box.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">Abhi koi gallery nahi bani hai. "Gallery Banao" se pehli gallery banao.</div>';return}
+  box.innerHTML="";
+  all.forEach(g=>{const link=buildLink(g);const d=document.createElement("div");d.className="gal-card";
+    d.innerHTML="<h3>"+esc(g.customer)+'</h3><div class="gal-meta">'+new Date(g.created).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+(g.lim?" · Limit "+g.lim+" photos":"")+"</div>"+
+    g.cats.map(c=>'<span class="tag">'+esc(c.n)+"</span>").join("")+
+    '<div class="link-box"><input type="text" readonly value="'+esc(link)+'"></div>'+
+    '<div class="btn-row"><button class="btn btn-gold btn-sm act-copy">Link Copy Karo</button>'+
+    '<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent("Namaste "+g.customer+" ji, aapki wedding photos ki gallery taiyaar hai. Is link ko khol kar apni pasand ki photos select kar dijiye:\n"+link)+'">WhatsApp Bhejo</a>'+
+    '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="'+esc(link)+'">Khud Dekho</a>'+
+    '<button class="btn btn-ghost btn-sm act-del" style="color:#a33">Delete</button></div>';
+    d.querySelector(".act-copy").onclick=()=>copyText(link,"Link copy ho gayi, ab customer ko WhatsApp par bhej do");
+    d.querySelector(".act-del").onclick=()=>{if(!confirm(g.customer+" ki gallery delete kar dein?"))return;
+      localStorage.setItem(LS_GAL,JSON.stringify(loadJSON(LS_GAL,[]).filter(x=>x.id!==g.id)));renderGalleries();toast("Gallery delete ho gayi")};
+    box.appendChild(d)})}
+
+/* ================= CUSTOMER GALLERY ================= */
+function jsonp(folderId){return new Promise((res,rej)=>{
+  const cb="wgcb"+Date.now()+Math.floor(Math.random()*1e6);
+  const sc=document.createElement("script");
+  const timer=setTimeout(()=>{cleanup();rej(new Error("timeout"))},45000);
+  function cleanup(){clearTimeout(timer);delete window[cb];sc.remove()}
+  window[cb]=data=>{cleanup();res(data)};
+  sc.onerror=()=>{cleanup();rej(new Error("load"))};
+  sc.src=SCRIPT_URL+"?folderId="+encodeURIComponent(folderId)+"&callback="+cb;
+  document.head.appendChild(sc)})}
+function isVideo(f){const t=String(f.mimeType||f.type||"").toLowerCase();
+  return t.startsWith("video/")||t==="video"||/\.(mp4|mov|webm|m4v|avi|mkv)$/i.test(f.name||"")}
+const thumb=(id,sz)=>"https://drive.google.com/thumbnail?id="+encodeURIComponent(id)+"&sz="+sz;
+const HEART='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg>';
+/* ambient sound */
+const Sound={ctx:null,master:null,on:false,timer:null,
+  pref(){return localStorage.getItem("wg_sound")!=="off"},
+  start(){if(this.on)return;
+    try{this.ctx=this.ctx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+    const ctx=this.ctx;if(ctx.state==="suspended")ctx.resume();
+    this.master=ctx.createGain();this.master.gain.value=0;this.master.connect(ctx.destination);
+    this.master.gain.linearRampToValueAtTime(.045,ctx.currentTime+2.5);
+    [130.81,196,261.63].forEach((fr,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type="sine";o.frequency.value=fr;g.gain.value=i===0?.5:.22;o.connect(g);g.connect(this.master);o.start();this["d"+i]=o});
+    const notes=[523.25,587.33,659.25,783.99,880,783.99,659.25,587.33];let i=0;
+    const play=()=>{if(!this.on)return;const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type="sine";o.frequency.value=notes[i++%notes.length];
+      g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(.16,ctx.currentTime+.35);
+      g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+2.6);
+      o.connect(g);g.connect(this.master);o.start();o.stop(ctx.currentTime+2.8);
+      this.timer=setTimeout(play,2600+Math.random()*1400)};
+    this.on=true;this.timer=setTimeout(play,700);this.paint()},
+  stop(){if(!this.on)return;this.on=false;clearTimeout(this.timer);
+    if(this.master&&this.ctx)this.master.gain.linearRampToValueAtTime(0,this.ctx.currentTime+.8);
+    setTimeout(()=>{[0,1,2].forEach(i=>{try{this["d"+i]&&this["d"+i].stop()}catch(e){}})},900);this.paint()},
+  toggle(){if(this.on){localStorage.setItem("wg_sound","off");this.stop()}
+    else{localStorage.setItem("wg_sound","on");this.start()}},
+  paint(){const b=$("#soundBtn");if(b)b.textContent=this.on?"♪ Sound On":"♪ Sound Off"}};
+
+function renderCustomer(p){
+  let cats=[];try{cats=JSON.parse(p.get("cats")||"[]")}catch(e){}
+  cats=cats.filter(c=>c&&c.n&&c.f);
+  const customer=p.get("c")||"Customer",studio=p.get("st")||"",wa=(p.get("w")||"9548486659").replace(/\D/g,"").slice(-10);
+  const lim=parseInt(p.get("lim"))||0,wk=p.get("wk")==="1",wmText=p.get("wt")||studio||"Studio";
+  document.title=customer+" — Photo Selection";
+  const selKey="wg_sel_"+cats.map(c=>c.f).join("_");
+  const selected=new Set(loadJSON(selKey,[]));
+  const state={cats:cats.map(c=>({name:c.n,folder:c.f,files:[],loaded:false,error:false})),
+    active:cats.length===1?0:"all",selOnly:false,shown:0,list:[],lbIdx:0};
+  const firstTheme=themeKey(cats.length?cats[0].n:"Wedding");
+  document.body.dataset.theme=firstTheme;
+  $("#app").innerHTML=
+  '<button class="sound-btn" id="soundBtn">♪ Sound Off</button>'+
+  '<div class="toran" id="toran">'+toranSVG(firstTheme)+'</div>'+
+  '<header class="cust-head"><div class="fn-label" id="fnLabel"></div><h1 id="custTitle"></h1>'+
+  '<div class="cust-name">'+esc(customer)+(studio?' &nbsp;·&nbsp; '+esc(studio):"")+'</div>'+
+  '<div class="rule"><span></span></div>'+
+  '<div class="stats"><span>Kul photos <b id="stTotal">…</b></span><span>Select hui <b id="stSel">0</b>'+(lim?' / '+lim:"")+'</span></div>'+
+  '<div class="howto">Jo photo pasand aaye, us par <b>dil wala button</b> dabao</div></header>'+
+  '<nav class="cats" id="catTabs"></nav>'+
+  '<div id="gridBox"><div class="msg"><div class="spin"></div>Photos aa rahi hain, thoda intezaar karo…</div></div>'+
+  '<div class="bar"><div class="bar-in"><span class="cnt" id="barCnt">0 photo select hui</span>'+
+  '<button class="btn btn-ghost" id="btnSelOnly">Selected Dekho</button>'+
+  '<button class="btn btn-ghost" id="btnCopyList">List Copy Karo</button>'+
+  '<button class="btn btn-wa" id="btnSend">Selection Bhej Do</button></div></div>'+
+  '<div class="lb" id="lb"><button class="lb-close" id="lbClose" aria-label="Band karo">✕</button>'+
+  '<button class="lb-nav lb-prev" id="lbPrev" aria-label="Pichli photo">‹</button>'+
+  '<div><div class="lb-frame" id="lbFrame"></div><div class="lb-count" id="lbCount" style="text-align:center"></div>'+
+  '<div class="lb-btns"><button class="btn btn-gold" id="lbSel"></button></div></div>'+
+  '<button class="lb-nav lb-next" id="lbNext" aria-label="Agli photo">›</button></div>';
+  Sound.paint();
+  $("#soundBtn").onclick=e=>{e.stopPropagation();Sound.toggle()};
+  document.addEventListener("pointerdown",function once(){document.removeEventListener("pointerdown",once);
+    if(Sound.pref())Sound.start()});
+  document.addEventListener("contextmenu",e=>{if(e.target.closest(".tile,.lb-frame"))e.preventDefault()});
+
+  function saveSel(){localStorage.setItem(selKey,JSON.stringify([...selected]))}
+  function allFiles(){return state.cats.flatMap((c,ci)=>c.files.map(f=>Object.assign({},f,{ci:ci,cat:c.name})))}
+  function curList(){let l=state.active==="all"?allFiles():(state.cats[state.active]?state.cats[state.active].files.map(f=>Object.assign({},f,{ci:state.active,cat:state.cats[state.active].name})):[]);
+    if(state.selOnly)l=l.filter(f=>selected.has(f.ci+":"+f.id));return l}
+  function paintHead(){const act=state.active==="all"?null:state.cats[state.active];
+    const theme=themeKey(act?act.name:(cats[0]&&cats[0].n));
+    document.body.dataset.theme=theme;$("#toran").innerHTML=toranSVG(theme);
+    $("#fnLabel").textContent=act?(FN_LABEL[theme]||act.name):"Wedding Gallery";
+    $("#custTitle").textContent=act?act.name:"Saari Photos";
+    $("#stTotal").textContent=allFiles().length||"…";
+    $("#stSel").textContent=selected.size;
+    $("#barCnt").textContent=selected.size+" photo select hui"+(lim?" / "+lim:"")}
+  function paintTabs(){const box=$("#catTabs");box.innerHTML="";
+    const mk=(label,count,cover,val)=>{const b=document.createElement("button");
+      b.className="cat-card"+(state.active===val?" on":"");
+      b.innerHTML=(cover?'<img src="'+thumb(cover,400)+'" alt="" loading="lazy">':'<img alt="">')+
+        '<div class="cn">'+esc(label)+'</div><div class="cc">'+count+' photos</div>';
+      b.onclick=()=>{state.active=val;state.selOnly=false;$("#btnSelOnly").textContent="Selected Dekho";paintHead();paintTabs();renderGrid()};
+      box.appendChild(b)};
+    if(state.cats.length>1)mk("Saari Photos",allFiles().length,(allFiles()[0]||{}).id,"all");
+    state.cats.forEach((c,i)=>mk(c.name,c.loaded?c.files.length:"…",(c.files[0]||{}).id,i))}
+  const reveal=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");reveal.unobserve(e.target)}}),{rootMargin:"120px"});
+  function tile(f,idx){const key=f.ci+":"+f.id;const d=document.createElement("div");
+    d.className="tile"+(selected.has(key)?" sel":"");d.dataset.key=key;
+    const wm=wk?'<div class="wm">'+("<span>"+esc(wmText)+"</span>").repeat(6)+"</div>":"";
+    d.innerHTML='<div class="ph"><img src="'+thumb(f.id,500)+'" alt="'+esc(f.cat)+' photo" loading="lazy" decoding="async" draggable="false">'+
+      wm+(f.video?'<div class="play"><span><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></div>':"")+
+      '<div class="shield"></div><span class="badge">✓ Select ho gayi</span>'+
+      (state.active==="all"||state.selOnly?'<span class="catlab">'+esc(f.cat)+"</span>":"")+
+      '<button class="heart" aria-label="Photo select karo">'+HEART+"</button></div>";
+    d.querySelector(".shield").onclick=()=>openLb(idx);
+    d.querySelector(".heart").onclick=e=>{e.stopPropagation();toggleSel(f,e.currentTarget)};
+    reveal.observe(d);return d}
+  function renderGrid(){state.list=curList();state.shown=0;
+    const box=$("#gridBox");
+    const loading=state.cats.some(c=>!c.loaded);
+    if(!state.list.length){box.innerHTML='<div class="msg">'+(loading?'<div class="spin"></div>Photos aa rahi hain, thoda intezaar karo…':
+      state.selOnly?"Abhi koi photo select nahi hui hai. Dil wala button dabakar photo chuno.":
+      "Photos load nahi ho rahi, photographer se naya link mango.")+"</div>";paintHead();return}
+    box.innerHTML='<div class="grid" id="grid"></div><div id="sentinel" style="height:2px"></div>';
+    more();
+    const sen=$("#sentinel");
+    const io=new IntersectionObserver(es=>{if(es[0].isIntersecting)more()},{rootMargin:"600px"});
+    io.observe(sen);box._io=io;paintHead()}
+  function more(){const g=$("#grid");if(!g)return;
+    const frag=document.createDocumentFragment();
+    const end=Math.min(state.shown+48,state.list.length);
+    for(let i=state.shown;i<end;i++)frag.appendChild(tile(state.list[i],i));
+    g.appendChild(frag);state.shown=end}
+  function toggleSel(f,btn){const key=f.ci+":"+f.id;
+    if(selected.has(key))selected.delete(key);
+    else{if(lim&&selected.size>=lim){toast("Sirf "+lim+" photo select kar sakte ho. Pehle koi ek hatao.");return}
+      selected.add(key);if(btn){btn.classList.remove("pop");void btn.offsetWidth;btn.classList.add("pop")}}
+    saveSel();
+    $$(".tile").forEach(t=>{if(t.dataset.key===key)t.classList.toggle("sel",selected.has(key))});
+    paintHead();paintLbBtn();
+    if(state.selOnly&&!selected.has(key))renderGrid()}
+  /* lightbox */
+  function openLb(idx){state.lbIdx=idx;$("#lb").classList.add("open");document.body.style.overflow="hidden";paintLb()}
+  function closeLb(){$("#lb").classList.remove("open");document.body.style.overflow="";
+    const v=$("#lbFrame video");if(v)v.pause()}
+  function paintLb(){const f=state.list[state.lbIdx];if(!f)return;
+    $("#lbFrame").innerHTML=f.video?
+      '<video controls controlsList="nodownload" playsinline poster="'+thumb(f.id,800)+'" src="https://drive.google.com/uc?export=download&id='+encodeURIComponent(f.id)+'"></video>':
+      '<img src="'+thumb(f.id,1400)+'" alt="'+esc(f.cat)+' photo" draggable="false">';
+    $("#lbCount").textContent=(state.lbIdx+1)+" / "+state.list.length+"  ·  "+f.cat;
+    paintLbBtn();
+    [state.lbIdx-1,state.lbIdx+1].forEach(i=>{const n=state.list[i];
+      if(n&&!n.video){const im=new Image();im.src=thumb(n.id,1400)}})}
+  function paintLbBtn(){const f=state.list[state.lbIdx],b=$("#lbSel");if(!f||!b)return;
+    const on=selected.has(f.ci+":"+f.id);
+    b.textContent=on?"Selection Hatao":"Ye Photo Select Karo";
+    b.style.background=on?"#a33b3b":""}
+  $("#lbClose").onclick=closeLb;
+  $("#lbPrev").onclick=()=>{state.lbIdx=(state.lbIdx-1+state.list.length)%state.list.length;paintLb()};
+  $("#lbNext").onclick=()=>{state.lbIdx=(state.lbIdx+1)%state.list.length;paintLb()};
+  $("#lbSel").onclick=()=>{const f=state.list[state.lbIdx];if(f)toggleSel(f,null)};
+  $("#lb").addEventListener("click",e=>{if(e.target.id==="lb")closeLb()});
+  document.addEventListener("keydown",e=>{if(!$("#lb").classList.contains("open"))return;
+    if(e.key==="Escape")closeLb();if(e.key==="ArrowLeft")$("#lbPrev").click();if(e.key==="ArrowRight")$("#lbNext").click()});
+  let tx=null;$("#lb").addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});
+  $("#lb").addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;
+    if(Math.abs(dx)>50)(dx<0?$("#lbNext"):$("#lbPrev")).click();tx=null},{passive:true});
+  /* selection send */
+  function selectionText(){const lines=["Namaste, main "+customer+" — meri select ki hui photos:",""];let total=0;
+    state.cats.forEach((c,ci)=>{const sel=c.files.filter(f=>selected.has(ci+":"+f.id));
+      if(!sel.length)return;total+=sel.length;
+      lines.push(c.name+" ("+sel.length+" photos):");
+      sel.forEach((f,i)=>lines.push((i+1)+". "+f.name));lines.push("")});
+    lines.push("Kul select hui: "+total+" photos");return{txt:lines.join("\n"),total:total}}
+  $("#btnSend").onclick=()=>{const s=selectionText();
+    if(!s.total){toast("Pehle kuch photos select karo, dil wala button dabao");return}
+    window.open("https://wa.me/91"+wa+"?text="+encodeURIComponent(s.txt),"_blank")};
+  $("#btnCopyList").onclick=()=>{const s=selectionText();
+    if(!s.total){toast("Pehle kuch photos select karo");return}
+    copyText(s.txt,"Selection list copy ho gayi")};
+  $("#btnSelOnly").onclick=e=>{state.selOnly=!state.selOnly;
+    e.currentTarget.textContent=state.selOnly?"Saari Dikhao":"Selected Dekho";renderGrid()};
+  /* load categories */
+  paintHead();paintTabs();
+  if(!cats.length){$("#gridBox").innerHTML='<div class="msg">Gallery link sahi nahi hai, photographer se naya link mango.</div>';return}
+  state.cats.forEach((c,ci)=>{
+    jsonp(c.folder).then(d=>{
+      if(!d||!d.ok)throw new Error("bad");
+      let files=[];(d.albums||[]).forEach(a=>{(a.files||[]).forEach(f=>files.push(f))});
+      if(!files.length&&d.files)files=d.files;
+      c.files=files.map(f=>({id:f.id,name:f.name||"",video:isVideo(f)}))
+        .sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+      c.loaded=true;
+    }).catch(()=>{c.loaded=true;c.error=true;c.files=[]})
+    .then(()=>{paintHead();paintTabs();
+      if(state.cats.every(x=>x.loaded))renderGrid();
+      else if(state.active===ci||state.active==="all")renderGrid()})});
+}
+/* router */
+(function(){const raw=location.hash.replace(/^#/,"");
+  const p=new URLSearchParams(raw);
+  if(p.get("cats"))renderCustomer(p);else renderAdmin();
+  window.addEventListener("hashchange",()=>location.reload())})();
+</script>
+</body>
+</html>
