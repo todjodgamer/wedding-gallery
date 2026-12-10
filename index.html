@@ -212,6 +212,18 @@ function pinHash(pin){let h=5381;const str="wg-pin:"+String(pin);
   let h2=52711;for(let i=str.length-1;i>=0;i--)h2=((h2<<5)+h2+str.charCodeAt(i))>>>0;
   return h.toString(36)+h2.toString(36)}
 function randomPin(){return String(Math.floor(1000+Math.random()*9000))}
+function shortCode(){const chars="abcdefghjkmnpqrstuvwxyz23456789";let c="";
+  for(let i=0;i<6;i++)c+=chars[Math.floor(Math.random()*chars.length)];return c}
+function galleryConfig(g){return{cats:g.cats,customer:g.customer,studio:g.studio||"",
+  whatsapp:g.wa||"",limit:g.lim||0,pinHash:g.pin?pinHash(g.pin):"",
+  wm:g.wk?1:0,wmText:g.wmText||""}}
+function configToParams(cfg){const q=new URLSearchParams();
+  q.set("cats",JSON.stringify(cfg.cats||[]));q.set("c",cfg.customer||"Customer");
+  if(cfg.studio)q.set("st",cfg.studio);if(cfg.whatsapp)q.set("w",cfg.whatsapp);
+  if(cfg.limit)q.set("lim",cfg.limit);q.set("wk",cfg.wm?"1":"0");
+  if(cfg.wm&&cfg.wmText)q.set("wt",cfg.wmText);
+  if(cfg.pinHash)q.set("ph",cfg.pinHash);return q}
+function waShareText(customer,link,pin){return "Namaste "+customer+" ji, Jeetu Photo Studio ki taraf se aapki wedding photos ki gallery taiyaar hai. Is link ko khol kar apni pasand ki photos select kar dijiye:\n"+link+(pin?"\n\nGallery PIN: "+pin:"")+"\n\n— Jeetu Photo Studio"}
 function submissionTxt(sub){const lines=[];
   lines.push("Photo Selection — "+galleryNameOf(sub)+" gallery");
   if(sub.customer&&normName(sub.customer)!==normName(galleryNameOf(sub)))lines.push("Customer: "+sub.customer);
@@ -243,6 +255,7 @@ function combinedSubmit(postFn,wa,text){
 function codeGs(adminKey){return [
 "const ADMIN_KEY = '"+adminKey+"';",
 "const SUB_FOLDER = 'Photo Selection Submissions';",
+"const GAL_FOLDER = 'Photo Selection Galleries';",
 "",
 "function doGet(e) {",
 "  var p = (e && e.parameter) || {};",
@@ -250,6 +263,7 @@ function codeGs(adminKey){return [
 "    if (p.key !== ADMIN_KEY) return out_(p.callback, {ok:false, error:'Galat key'});",
 "    return out_(p.callback, {ok:true, submissions: listSubmissions_()});",
 "  }",
+"  if (p.action === 'gallery') return out_(p.callback, getGallery_(p.code));",
 "  if (p.folderId) return out_(p.callback, listFolder_(p.folderId));",
 "  return ContentService.createTextOutput('Gallery link sahi nahi hai');",
 "}",
@@ -257,6 +271,7 @@ function codeGs(adminKey){return [
 "function doPost(e) {",
 "  try {",
 "    var sub = JSON.parse(e.postData.contents);",
+"    if (sub && sub.action === 'saveGallery') return saveGallery_(sub);",
 "    if (!sub || !Array.isArray(sub.categories)) throw new Error('Galat data');",
 "    sub.id = String(Date.now());",
 "    if (!sub.submittedAt) sub.submittedAt = new Date().toISOString();",
@@ -270,6 +285,37 @@ function codeGs(adminKey){return [
 "  } catch (err) {",
 "    return ContentService.createTextOutput(JSON.stringify({ok:false, error:String(err)})).setMimeType(ContentService.MimeType.JSON);",
 "  }",
+"}",
+"",
+"function jsonOut_(obj) {",
+"  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);",
+"}",
+"",
+"function galFolder_() {",
+"  var it = DriveApp.getFoldersByName(GAL_FOLDER);",
+"  return it.hasNext() ? it.next() : DriveApp.createFolder(GAL_FOLDER);",
+"}",
+"",
+"function saveGallery_(body) {",
+"  if (!body || body.key !== ADMIN_KEY) return jsonOut_({ok:false, error:'Galat key'});",
+"  var code = String(body.code || '');",
+"  if (!/^[a-z0-9]{4,12}$/.test(code)) return jsonOut_({ok:false, error:'Galat code'});",
+"  if (!body.config || !Array.isArray(body.config.cats) || !body.config.cats.length) return jsonOut_({ok:false, error:'Galat gallery data'});",
+"  var folder = galFolder_();",
+"  var name = code + '.json';",
+"  var it = folder.getFilesByName(name);",
+"  if (it.hasNext()) it.next().setContent(JSON.stringify(body.config));",
+"  else folder.createFile(name, JSON.stringify(body.config), 'application/json');",
+"  return jsonOut_({ok:true, code:code});",
+"}",
+"",
+"function getGallery_(code) {",
+"  code = String(code || '');",
+"  if (!/^[a-z0-9]{4,12}$/.test(code)) return {ok:false, error:'Gallery nahi mili'};",
+"  var it = galFolder_().getFilesByName(code + '.json');",
+"  if (!it.hasNext()) return {ok:false, error:'Gallery nahi mili'};",
+"  try { return {ok:true, config: JSON.parse(it.next().getBlob().getDataAsString())}; }",
+"  catch (err) { return {ok:false, error:'Gallery nahi mili'}; }",
 "}",
 "",
 "function out_(callback, obj) {",
@@ -349,7 +395,8 @@ function loadJSON(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e
 function adminKey(){let k=localStorage.getItem("wg_adminkey");
   if(!k){k="wg"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem("wg_adminkey",k)}return k}
 function settings(){const s=Object.assign({studio:STUDIO_DEFAULT,wa:"9548486659",wm:true,wmText:STUDIO_DEFAULT},loadJSON(LS_SET,{}));if(!String(s.studio||"").trim())s.studio=STUDIO_DEFAULT;if(!String(s.wmText||"").trim())s.wmText=s.studio;return s}
-function buildLink(g){const q=new URLSearchParams();
+function buildLink(g){if(g.code)return location.origin+location.pathname+"#g="+g.code;
+  const q=new URLSearchParams();
   q.set("cats",JSON.stringify(g.cats)); q.set("c",g.customer);
   if(g.studio)q.set("st",g.studio); if(g.wa)q.set("w",g.wa);
   if(g.lim)q.set("lim",g.lim); q.set("wk",g.wk?"1":"0");
@@ -385,6 +432,7 @@ function renderAdmin(){
   '<div class="err" id="fErr"></div>'+
   '<button class="btn btn-main" id="btnCreate">Gallery Banao</button>'+
   '<div class="success" id="success"><h2>Gallery ban gayi</h2><p style="color:var(--muted);margin-top:6px">Yehi ek link customer ko bhejo — isse seedha uski gallery khulegi, saare function ek hi link me.</p>'+
+  '<p id="successNote" style="color:var(--deep);font-weight:600;margin-top:6px"></p>'+
   '<div class="link-box"><input type="text" id="successLink" readonly></div>'+
   '<div style="text-align:center;color:var(--muted)">Customer ka PIN</div><div class="pin-big" id="successPin"></div>'+
   '<div class="btn-row"><button class="btn btn-gold" id="btnCopy">Link Copy Karo</button><button class="btn btn-ghost" id="btnCopyPin">PIN Copy Karo</button>'+
@@ -402,7 +450,7 @@ function renderAdmin(){
   '<button class="btn btn-main" id="btnSaveSet">Save Karo</button>'+
   '<div class="field" style="margin-top:22px"><label class="f">Tumhari Admin Key (Submissions dekhne ke liye)</label><div class="link-box" style="margin:0"><input type="text" id="sAdminKey" value="'+esc(adminKey())+'"><button type="button" class="btn btn-gold btn-sm" id="btnSaveKey">Key Save Karo</button><button type="button" class="btn btn-ghost btn-sm" id="btnCopyKey">Copy</button></div><p style="color:var(--muted);margin-top:8px;font-size:.92rem">Key badlo to neeche wala Ek Baar Ka Update code bhi nayi key se ban jayega — use Google setup me dobara paste karke naya version deploy karna hoga.</p></div></div>'+
   '<details class="update" id="updatePanel"><summary>Ek Baar Ka Update</summary>'+
-  '<p style="margin-top:10px;color:var(--muted)">PIN, Submit aur Submissions wala system chalane ke liye ye naya code apne Google setup me ek baar daalna hai. Isse video files bhi gallery me aane lagengi.</p>'+
+  '<p style="margin-top:10px;color:var(--muted)">PIN, Submit, Submissions aur chhota (short) gallery link chalane ke liye ye naya code apne Google setup me ek baar daalna hai. Isse video files bhi gallery me aane lagengi.</p>'+
   '<ol><li>Neeche wala poora code copy karo.</li><li>Apna Google Apps Script project kholo, purana code mita kar ye paste karo.</li><li><b>Deploy → Manage deployments → pencil (edit) → Version: New version → Deploy</b> karo. Link wahi purani rahegi.</li><li>Phir yahan Submissions khol kar dekho — customer ki submit ki hui selection yahan dikhegi.</li></ol>'+
   '<textarea class="code-box" id="codeBox" readonly>'+esc(codeGs(adminKey()))+'</textarea>'+
   '<div class="btn-row" style="margin-top:12px"><button type="button" class="btn btn-gold" id="btnCopyCode">Code Copy Karo</button></div></details></section>'+
@@ -444,16 +492,32 @@ function renderAdmin(){
     const g={id:Date.now(),customer:customer,studio:$("#fStudio").value.trim(),
       wa:$("#fWa").value.replace(/\D/g,"").slice(-10),lim:parseInt($("#fLim").value)||0,
       wk:st.wm,wmText:st.wmText||$("#fStudio").value.trim(),pin:pin,cats:cats,created:new Date().toISOString()};
-    const all=loadJSON(LS_GAL,[]);all.unshift(g);localStorage.setItem(LS_GAL,JSON.stringify(all));
-    localStorage.setItem(LS_SET,JSON.stringify(Object.assign(st,{studio:g.studio,wa:g.wa})));
-    const link=buildLink(g);
-    $("#successLink").value=link;$("#successPin").textContent=g.pin||"—";
-    $("#btnCopyPin").onclick=()=>copyText(g.pin||"","PIN copy ho gaya");
-    $("#btnWa").href="https://wa.me/?text="+encodeURIComponent("Namaste "+customer+" ji, Jeetu Photo Studio ki taraf se aapki wedding photos ki gallery taiyaar hai. Is link ko khol kar apni pasand ki photos select kar dijiye:\n"+link+(g.pin?"\n\nGallery PIN: "+g.pin:"")+"\n\n— Jeetu Photo Studio");
-    $("#btnPrev").href=link;
-    $("#btnCopy").onclick=()=>copyText(link,"Link copy ho gayi, ab customer ko WhatsApp par bhej do");
-    const sc=$("#success");sc.style.display="block";sc.scrollIntoView({behavior:"smooth"});
-    toast("Gallery ban gayi")};
+    const existing=loadJSON(LS_GAL,[]);
+    do{g.code=shortCode()}while(existing.some(x=>x.code===g.code));
+    const btn=$("#btnCreate");btn.disabled=true;btn.textContent="Gallery ban rahi hai…";
+    const ctl=("AbortController" in window)?new AbortController():null;
+    const timer=ctl?setTimeout(()=>ctl.abort(),20000):null;
+    fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({action:"saveGallery",key:adminKey(),code:g.code,config:galleryConfig(g)}),
+      signal:ctl?ctl.signal:undefined})
+    .then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error("bad");return true})
+    .catch(()=>false)
+    .then(shortOk=>{
+      if(timer)clearTimeout(timer);
+      btn.disabled=false;btn.textContent="Gallery Banao";
+      if(!shortOk)delete g.code;
+      const all=loadJSON(LS_GAL,[]);all.unshift(g);localStorage.setItem(LS_GAL,JSON.stringify(all));
+      localStorage.setItem(LS_SET,JSON.stringify(Object.assign(st,{studio:g.studio,wa:g.wa})));
+      const link=buildLink(g);
+      $("#successLink").value=link;$("#successPin").textContent=g.pin||"—";
+      $("#successNote").textContent=shortOk?"Chhota link taiyaar hai — yehi customer ko bhejo.":
+        "Short link nahi bana (Google setup ka ek baar ka update baaki hai), isliye lamba link diya hai — ye bhi bilkul chalega.";
+      $("#btnCopyPin").onclick=()=>copyText(g.pin||"","PIN copy ho gaya");
+      $("#btnWa").href="https://wa.me/?text="+encodeURIComponent(waShareText(customer,link,g.pin));
+      $("#btnPrev").href=link;
+      $("#btnCopy").onclick=()=>copyText(link,"Link copy ho gayi, ab customer ko WhatsApp par bhej do");
+      const sc=$("#success");sc.style.display="block";sc.scrollIntoView({behavior:"smooth"});
+      toast("Gallery ban gayi")})};
 }
 function renderGalleries(){
   const all=loadJSON(LS_GAL,[]),box=$("#galList");
@@ -465,7 +529,7 @@ function renderGalleries(){
     '<div class="gal-meta sub-count">Submissions: …</div>'+
     '<div class="link-box"><input type="text" readonly value="'+esc(link)+'"></div>'+
     '<div class="btn-row"><button class="btn btn-gold btn-sm act-copy">Link Copy Karo</button>'+
-    '<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent("Namaste "+g.customer+" ji, Jeetu Photo Studio ki taraf se aapki wedding photos ki gallery taiyaar hai. Is link ko khol kar apni pasand ki photos select kar dijiye:\n"+link+(g.pin?"\n\nGallery PIN: "+g.pin:"")+"\n\n— Jeetu Photo Studio")+'">Link + PIN WhatsApp Bhejo</a>'+
+    '<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(waShareText(g.customer,link,g.pin))+'">Link + PIN WhatsApp Bhejo</a>'+
     '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="'+esc(link)+'">Khud Dekho</a>'+
     '<button class="btn btn-ghost btn-sm act-subs">Submissions Dekho</button>'+
     '<button class="btn btn-ghost btn-sm act-del" style="color:#a33">Delete</button></div>';
@@ -792,10 +856,25 @@ function renderCustomerGallery(p){
       if(state.cats.every(x=>x.loaded))renderGrid();
       else if(state.active===ci||state.active==="all")renderGrid()})});
 }
+function renderShortGallery(code){
+  document.body.dataset.theme="wedding";document.title="Jeetu Photo Studio — Photo Selection";
+  $("#app").innerHTML='<div class="toran">'+toranSVG("wedding")+'</div>'+
+  '<div class="lock"><div class="lock-card">'+logoImg("logo-lock")+
+  '<div class="fn-label">Photo Selection Gallery</div><h1>Jeetu Photo Studio</h1>'+
+  '<div class="msg" id="shortMsg"><div class="spin"></div>Gallery khul rahi hai, thoda intezaar karo…</div></div></div>';
+  const fail=()=>{const m=$("#shortMsg");if(!m)return;
+    m.innerHTML='Ye gallery link sahi nahi hai ya gallery mil nahi rahi. Photographer se naya link mango.'+
+    '<div class="btn-row" style="justify-content:center;margin-top:16px"><button class="btn btn-gold" onclick="location.reload()">Dobara Try Karo</button></div>'};
+  if(!/^[a-z0-9]{4,12}$/.test(code)){fail();return}
+  jsonpUrl(SCRIPT_URL+"?action=gallery&code="+encodeURIComponent(code))
+  .then(d=>{if(!d||!d.ok||!d.config||!Array.isArray(d.config.cats)||!d.config.cats.length)throw new Error("bad");
+    renderCustomer(configToParams(d.config))})
+  .catch(fail)}
 /* router */
 (function(){const raw=location.hash.replace(/^#/,"");
   const p=new URLSearchParams(raw);
-  if(p.get("cats"))renderCustomer(p);else renderAdmin();
+  if(p.get("g"))renderShortGallery(p.get("g"));
+  else if(p.get("cats"))renderCustomer(p);else renderAdmin();
   window.addEventListener("hashchange",()=>location.reload())})();
 </script>
 </body>
