@@ -12,6 +12,7 @@
 :root{--bg:#f7f0e1;--surface:#fffaf0;--ink:#3d2417;--muted:#8a6f57;--accent:#b97a12;--accent2:#5c6b35;--gold:#c39a3b;--line:#e3d3ae;--deep:#4a2c14}
 body[data-theme="haldi"]{--bg:#fdf3d8;--surface:#fffaf0;--ink:#4a2f10;--muted:#96702f;--accent:#d98e04;--accent2:#5c6b35;--gold:#c99327;--line:#ecd9a3;--deep:#6b4305}
 body[data-theme="mehndi"]{--bg:#eef3e4;--surface:#fbfaf0;--ink:#22331c;--muted:#68785a;--accent:#3f6b2f;--accent2:#8a5a2b;--gold:#b08a3e;--line:#cfdcba;--deep:#1e3a1a}
+body[data-theme="baraat"]{--bg:#fdf0e6;--surface:#fffaf2;--ink:#471c10;--muted:#9a6a52;--accent:#b02a1e;--accent2:#c99327;--gold:#c99327;--line:#f0d3ae;--deep:#7d1a10}
 body[data-theme="sangeet"]{--bg:#f7eaf2;--surface:#fff8fb;--ink:#3d1830;--muted:#8a5f7c;--accent:#a02c6d;--accent2:#5b2a6e;--gold:#c39a3b;--line:#e8c9da;--deep:#4a1440}
 body[data-theme="prewedding"]{--bg:#fbf0ec;--surface:#fffaf7;--ink:#4a2c28;--muted:#9a746c;--accent:#c26d5c;--accent2:#7d8b6a;--gold:#c39a3b;--line:#eed2c8;--deep:#6e3a30}
 body[data-theme="wedding"]{--bg:#f8efe3;--surface:#fffaf2;--ink:#3d1a14;--muted:#8a6558;--accent:#7d1f1f;--accent2:#a86a12;--gold:#b98a2f;--line:#e6d2b8;--deep:#571414}
@@ -134,6 +135,29 @@ input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .lb-close{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;font-size:1.2rem;z-index:5}
 .toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(16px);background:var(--deep);color:#fff6e3;padding:13px 22px;border-radius:999px;z-index:90;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center;font-size:.96rem}
 .toast.show{opacity:1;transform:translateX(-50%)}
+
+.pin-big{font-family:'Cormorant Garamond',serif;font-size:3rem;font-weight:700;letter-spacing:.35em;color:var(--deep);text-align:center;margin:8px 0}
+.lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.lock-card{background:var(--surface);border:1px solid var(--gold);border-radius:8px;max-width:430px;width:100%;padding:38px 30px;text-align:center;box-shadow:0 20px 50px rgba(80,50,10,.18);animation:rise .6s ease both}
+.lock-card h1{font-size:2.6rem;color:var(--deep);line-height:1.05}
+.lock-card input{text-align:center;font-size:1.7rem;letter-spacing:.45em;padding:14px;width:100%;border:1px solid var(--line);border-radius:4px;margin:18px 0 12px;background:#fff}
+.shake{animation:shake .45s ease}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.cat-card.all-card{flex-basis:176px;border-color:var(--gold);background:linear-gradient(180deg,#fffdf4,var(--surface))}
+.cat-card.all-card .cn{font-size:1.45rem}
+.review{position:fixed;inset:0;z-index:85;background:var(--bg);overflow-y:auto;display:none;padding:26px 16px 60px}
+.review.open{display:block;animation:fade .3s ease}
+.review-in{max-width:820px;margin:0 auto}
+.review h2{font-size:2.5rem;color:var(--deep)}
+.rev-group{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;margin:14px 0}
+.rev-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rev-thumbs img{width:74px;height:92px;object-fit:cover;border:3px solid #fffdf7;outline:1px solid var(--gold)}
+textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:4px;background:#fff;font-family:inherit;font-size:1rem;min-height:84px}
+details.update{margin-top:22px;background:var(--surface);border:1px solid var(--gold);border-radius:6px;padding:18px 20px}
+details.update summary{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:700;color:var(--deep);cursor:pointer}
+details.update ol{margin:12px 0 12px 20px;line-height:1.7;color:var(--ink)}
+.code-box{width:100%;height:180px;font-family:monospace;font-size:.72rem;padding:12px;border:1px solid var(--line);border-radius:4px;background:#fffdf6;color:#555}
+.sub-files{white-space:pre-wrap;font-size:.9rem;color:var(--muted);margin:10px 0;line-height:1.6}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.tile{opacity:1;transform:none}}
 </style>
 </head>
@@ -143,7 +167,7 @@ input:focus{outline:2px solid var(--gold);outline-offset:1px}
 <script>
 "use strict";
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzRhIEwlCCDEdGQFeU0rYs7z4rstzDcBRHz2DAR0vDKPSFcMqPuVzSXGqtvSeJgSNrc/exec";
-const PRESETS=["Haldi","Mehndi","Sangeet","Pre-Wedding","Wedding","Reception","Engagement"];
+const PRESETS=["Haldi","Mehndi","Baraat","Sangeet","Pre-Wedding","Wedding","Reception","Engagement"];
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200)}
@@ -155,27 +179,150 @@ function folderIdFrom(v){v=String(v||"").trim();if(!v)return "";
   if(m)return m[1]; if(/^[A-Za-z0-9_-]{10,}$/.test(v))return v; return ""}
 function themeKey(name){const n=String(name||"").toLowerCase();
   if(n.includes("haldi"))return"haldi"; if(n.includes("mehndi")||n.includes("mehendi"))return"mehndi";
-  if(n.includes("sangeet"))return"sangeet"; if(n.includes("pre"))return"prewedding";
+  if(n.includes("baraat")||n.includes("barat"))return"baraat"; if(n.includes("sangeet"))return"sangeet"; if(n.includes("pre"))return"prewedding";
   if(n.includes("reception"))return"reception"; if(n.includes("engag"))return"engagement"; return"wedding"}
-const FN_LABEL={haldi:"Haldi Ceremony",mehndi:"Mehndi Ceremony",sangeet:"Sangeet Night",prewedding:"Pre-Wedding",wedding:"Wedding Day",reception:"Reception",engagement:"Engagement"};
+const FN_LABEL={haldi:"Haldi Ceremony",mehndi:"Mehndi Ceremony",baraat:"Baraat",sangeet:"Sangeet Night",prewedding:"Pre-Wedding",wedding:"Wedding Day",reception:"Reception",engagement:"Engagement"};
 function toranSVG(theme){
   let s='<svg viewBox="0 0 1200 54" preserveAspectRatio="none" aria-hidden="true">';
-  const cols={haldi:["#e8a317","#f2c14e","#5c6b35"],mehndi:["#3f6b2f","#7a9a4e","#b08a3e"],sangeet:["#a02c6d","#e8a317","#5b2a6e"],prewedding:["#e5a9a0","#c26d5c","#7d8b6a"],wedding:["#7d1f1f","#c39a3b","#a86a12"],reception:["#24365e","#b08a3e","#64718c"],engagement:["#c28a94","#e8c39a","#b07a4f"]}[theme]||["#7d1f1f","#c39a3b","#a86a12"];
+  const cols={haldi:["#e8a317","#f2c14e","#5c6b35"],mehndi:["#3f6b2f","#7a9a4e","#b08a3e"],baraat:["#b02a1e","#e8a317","#7d1a10"],sangeet:["#a02c6d","#e8a317","#5b2a6e"],prewedding:["#e5a9a0","#c26d5c","#7d8b6a"],wedding:["#7d1f1f","#c39a3b","#a86a12"],reception:["#24365e","#b08a3e","#64718c"],engagement:["#c28a94","#e8c39a","#b07a4f"]}[theme]||["#7d1f1f","#c39a3b","#a86a12"];
   for(let x=14;x<1200;x+=42){const drop=16+((x/42)%3)*9;
     s+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="'+drop+'" stroke="'+cols[2]+'" stroke-width="1.4"/>';
     for(let r=0;r<8;r++){const a=r*Math.PI/4;s+='<circle cx="'+(x+Math.cos(a)*7)+'" cy="'+(drop+8+Math.sin(a)*7)+'" r="5.2" fill="'+cols[r%2]+'" opacity=".92"/>'}
     s+='<circle cx="'+x+'" cy="'+(drop+8)+'" r="4" fill="'+cols[2]+'"/>'}
   return s+"</svg>"}
 
+
+/*TESTABLE-START*/
+function pinHash(pin){let h=5381;const str="wg-pin:"+String(pin);
+  for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;
+  let h2=52711;for(let i=str.length-1;i>=0;i--)h2=((h2<<5)+h2+str.charCodeAt(i))>>>0;
+  return h.toString(36)+h2.toString(36)}
+function randomPin(){return String(Math.floor(1000+Math.random()*9000))}
+function submissionTxt(sub){const lines=[];
+  lines.push("Photo Selection — "+(sub.customer||"Customer"));
+  if(sub.studio)lines.push("Studio: "+sub.studio);
+  lines.push("Date: "+new Date(sub.submittedAt||sub.date||Date.now()).toLocaleString("en-IN"));
+  if(sub.note)lines.push("Customer ka note: "+sub.note);
+  lines.push("");
+  (sub.categories||[]).forEach(c=>{lines.push(c.name+" ("+(c.count!=null?c.count:(c.files||[]).length)+" photos):");
+    (c.files||[]).forEach((f,i)=>lines.push((i+1)+". "+f));lines.push("")});
+  lines.push("Kul select hui: "+(sub.total!=null?sub.total:(sub.categories||[]).reduce((a,c)=>a+(c.files||[]).length,0))+" photos");
+  return lines.join("\n")}
+function codeGs(adminKey){return [
+"const ADMIN_KEY = '"+adminKey+"';",
+"const SUB_FOLDER = 'Photo Selection Submissions';",
+"",
+"function doGet(e) {",
+"  var p = (e && e.parameter) || {};",
+"  if (p.action === 'submissions') {",
+"    if (p.key !== ADMIN_KEY) return out_(p.callback, {ok:false, error:'Galat key'});",
+"    return out_(p.callback, {ok:true, submissions: listSubmissions_()});",
+"  }",
+"  if (p.folderId) return out_(p.callback, listFolder_(p.folderId));",
+"  return ContentService.createTextOutput('Gallery link sahi nahi hai');",
+"}",
+"",
+"function doPost(e) {",
+"  try {",
+"    var sub = JSON.parse(e.postData.contents);",
+"    if (!sub || !Array.isArray(sub.categories)) throw new Error('Galat data');",
+"    sub.id = String(Date.now());",
+"    if (!sub.submittedAt) sub.submittedAt = new Date().toISOString();",
+"    sub.date = sub.submittedAt;",
+"    if (sub.total == null) sub.total = sub.categories.reduce(function(a,c){return a + (c.files||[]).length;}, 0);",
+"    var folder = subFolder_();",
+"    var base = (sub.customer || 'Customer').replace(/[^A-Za-z0-9 _-]/g,'') + ' - ' + sub.id;",
+"    folder.createFile(base + '.json', JSON.stringify(sub), 'application/json');",
+"    folder.createFile(base + '.txt', submissionTxt_(sub), 'text/plain');",
+"    return ContentService.createTextOutput(JSON.stringify({ok:true, id:sub.id})).setMimeType(ContentService.MimeType.JSON);",
+"  } catch (err) {",
+"    return ContentService.createTextOutput(JSON.stringify({ok:false, error:String(err)})).setMimeType(ContentService.MimeType.JSON);",
+"  }",
+"}",
+"",
+"function out_(callback, obj) {",
+"  var txt = JSON.stringify(obj);",
+"  if (callback) return ContentService.createTextOutput(callback + '(' + txt + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);",
+"  return ContentService.createTextOutput(txt).setMimeType(ContentService.MimeType.JSON);",
+"}",
+"",
+"function subFolder_() {",
+"  var it = DriveApp.getFoldersByName(SUB_FOLDER);",
+"  return it.hasNext() ? it.next() : DriveApp.createFolder(SUB_FOLDER);",
+"}",
+"",
+"function listSubmissions_() {",
+"  var folder = subFolder_();",
+"  var files = folder.getFilesByType('application/json');",
+"  var list = [];",
+"  while (files.hasNext()) {",
+"    try { list.push(JSON.parse(files.next().getBlob().getDataAsString())); } catch (err) {}",
+"  }",
+"  list.sort(function(a,b){ return String(b.submittedAt||b.date||'').localeCompare(String(a.submittedAt||a.date||'')); });",
+"  return list;",
+"}",
+"",
+"function submissionTxt_(sub) {",
+"  var lines = ['Photo Selection - ' + (sub.customer || 'Customer')];",
+"  if (sub.studio) lines.push('Studio: ' + sub.studio);",
+"  lines.push('Date: ' + (sub.submittedAt || sub.date || ''));",
+"  if (sub.note) lines.push('Customer ka note: ' + sub.note);",
+"  lines.push('');",
+"  (sub.categories || []).forEach(function(c) {",
+"    lines.push(c.name + ' (' + (c.count != null ? c.count : (c.files||[]).length) + ' photos):');",
+"    (c.files || []).forEach(function(f, i) { lines.push((i+1) + '. ' + f); });",
+"    lines.push('');",
+"  });",
+"  lines.push('Kul select hui: ' + sub.total + ' photos');",
+"  return lines.join('\\n');",
+"}",
+"",
+"function listFolder_(folderId) {",
+"  try {",
+"    var folder = DriveApp.getFolderById(folderId);",
+"    var access = folder.getSharingAccess();",
+"    if (access !== DriveApp.Access.ANYONE_WITH_LINK && access !== DriveApp.Access.ANYONE) {",
+"      return {ok:false, error:'Folder ki sharing Anyone with the link karo'};",
+"    }",
+"    var albums = [];",
+"    collect_(folder, folder.getName(), albums);",
+"    var total = albums.reduce(function(a, al){ return a + al.files.length; }, 0);",
+"    return {ok:true, folderName: folder.getName(), total: total, albums: albums};",
+"  } catch (err) {",
+"    return {ok:false, error:String(err)};",
+"  }",
+"}",
+"",
+"function collect_(folder, albumName, albums) {",
+"  var files = [];",
+"  var it = folder.getFiles();",
+"  while (it.hasNext()) {",
+"    var f = it.next();",
+"    var mime = f.getMimeType() || '';",
+"    if (mime.indexOf('image/') === 0 || mime.indexOf('video/') === 0) {",
+"      files.push({id: f.getId(), name: f.getName(), mimeType: mime, type: mime.indexOf('video/') === 0 ? 'video' : 'image'});",
+"    }",
+"  }",
+"  files.sort(function(a,b){ return a.name.localeCompare(b.name, undefined, {numeric:true}); });",
+"  if (files.length) albums.push({name: albumName, files: files});",
+"  var subs = folder.getFolders();",
+"  while (subs.hasNext()) { var sub = subs.next(); collect_(sub, sub.getName(), albums); }",
+"}",
+""].join("\n")}
+/*TESTABLE-END*/
+
 /* ================= ADMIN ================= */
 const LS_SET="wg_settings",LS_GAL="wg_galleries";
 function loadJSON(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function adminKey(){let k=localStorage.getItem("wg_adminkey");
+  if(!k){k="wg"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem("wg_adminkey",k)}return k}
 function settings(){return Object.assign({studio:"",wa:"9548486659",wm:true,wmText:""},loadJSON(LS_SET,{}))}
 function buildLink(g){const q=new URLSearchParams();
   q.set("cats",JSON.stringify(g.cats)); q.set("c",g.customer);
   if(g.studio)q.set("st",g.studio); if(g.wa)q.set("w",g.wa);
   if(g.lim)q.set("lim",g.lim); q.set("wk",g.wk?"1":"0");
   if(g.wk&&g.wmText)q.set("wt",g.wmText);
+  if(g.pin)q.set("ph",pinHash(g.pin));
   return location.origin+location.pathname+"#"+q.toString()}
 function catRow(name,link){const d=document.createElement("div");d.className="cat-row";
   d.innerHTML='<input type="text" class="cat-name" placeholder="Function ka naam" value="'+esc(name||"")+'">'+
@@ -188,7 +335,7 @@ function renderAdmin(){
   const s=settings();
   $("#app").innerHTML=
   '<header class="admin-top"><div class="wrap"><div class="brand">Wedding Gallery Studio<small>PHOTOGRAPHER ADMIN PANEL</small></div>'+
-  '<nav class="admin-nav"><button data-v="create" class="on">Gallery Banao</button><button data-v="list">Meri Galleries</button><button data-v="set">Settings</button></nav></div></header>'+
+  '<nav class="admin-nav"><button data-v="create" class="on">Gallery Banao</button><button data-v="list">Meri Galleries</button><button data-v="subs">Submissions</button><button data-v="set">Settings</button></nav></div></header>'+
   '<main class="admin-main wrap">'+
   '<section id="v-create"><h1>Customer Gallery Banao</h1><p class="lead">Bas customer ka naam likho, har function ke folder ki Drive link daalo, aur gallery bana kar ek hi link customer ko bhej do. Customer ko sirf uski gallery dikhegi.</p>'+
   '<div class="card"><div class="grid2">'+
@@ -201,31 +348,44 @@ function renderAdmin(){
   '<div class="grid2" style="margin-top:14px">'+
   '<div class="field"><label class="f">Kitni photo select kar sakta hai (optional)</label><input type="number" id="fLim" min="1" placeholder="Khali chhodo = koi limit nahi"></div>'+
   '<div class="field"><label class="f">Tumhara WhatsApp Number</label><input type="tel" id="fWa" value="'+esc(s.wa)+'" placeholder="9548486659"></div></div>'+
+  '<div class="grid2"><div class="field"><label class="f">Gallery PIN (customer ko link ke saath bhejna hai)</label><input type="text" id="fPin" inputmode="numeric" maxlength="6" value="'+randomPin()+'"></div>'+
+  '<div class="field"><label class="f">&nbsp;</label><button type="button" class="btn btn-ghost" id="btnPinGen" style="width:100%">PIN Banao</button></div></div>'+
   '<div class="err" id="fErr"></div>'+
   '<button class="btn btn-main" id="btnCreate">Gallery Banao</button>'+
   '<div class="success" id="success"><h2>Gallery ban gayi</h2><p style="color:var(--muted);margin-top:6px">Yehi ek link customer ko bhejo — isse seedha uski gallery khulegi, saare function ek hi link me.</p>'+
   '<div class="link-box"><input type="text" id="successLink" readonly></div>'+
-  '<div class="btn-row"><button class="btn btn-gold" id="btnCopy">Link Copy Karo</button>'+
-  '<a class="btn btn-wa" id="btnWa" target="_blank" rel="noopener">WhatsApp Bhejo</a>'+
+  '<div style="text-align:center;color:var(--muted)">Customer ka PIN</div><div class="pin-big" id="successPin"></div>'+
+  '<div class="btn-row"><button class="btn btn-gold" id="btnCopy">Link Copy Karo</button><button class="btn btn-ghost" id="btnCopyPin">PIN Copy Karo</button>'+
+  '<a class="btn btn-wa" id="btnWa" target="_blank" rel="noopener">Link + PIN WhatsApp Bhejo</a>'+
   '<a class="btn btn-ghost" id="btnPrev" target="_blank" rel="noopener">Khud Dekho</a></div></div>'+
   '</div></section>'+
   '<section id="v-list" class="hidden"><h1>Meri Galleries</h1><p class="lead">Tumhari banayi hui saari galleries. Kisi ka bhi link dobara copy karke customer ko bhej sakte ho.</p><div id="galList"></div></section>'+
+  '<section id="v-subs" class="hidden"><h1>Submissions</h1><p class="lead">Customer ne jo selection submit ki hai, wo yahan dikhegi — folder-wise photo ke naam ke saath. TXT file download karke album banane me use karo.</p><div id="subList"><div class="msg"><div class="spin"></div>Submissions aa rahi hain…</div></div></section>'+
   '<section id="v-set" class="hidden"><h1>Settings</h1><p class="lead">Ye cheezein ek baar bhar do, har gallery me apne aap aa jayengi.</p>'+
   '<div class="card"><div class="grid2">'+
   '<div class="field"><label class="f">Studio ka Naam</label><input type="text" id="sStudio" value="'+esc(s.studio)+'"></div>'+
   '<div class="field"><label class="f">WhatsApp Number</label><input type="tel" id="sWa" value="'+esc(s.wa)+'"></div></div>'+
   '<div class="switch-row"><input type="checkbox" id="sWm" '+(s.wm?"checked":"")+'><label for="sWm">Photos par halka watermark lagao</label></div>'+
   '<div class="field"><label class="f">Watermark me kya likha ho</label><input type="text" id="sWmText" placeholder="Studio ka naam" value="'+esc(s.wmText)+'"></div>'+
-  '<button class="btn btn-main" id="btnSaveSet">Save Karo</button></div></section>'+
+  '<button class="btn btn-main" id="btnSaveSet">Save Karo</button>'+
+  '<div class="field" style="margin-top:22px"><label class="f">Tumhari Admin Key (Submissions dekhne ke liye)</label><div class="link-box" style="margin:0"><input type="text" id="sAdminKey" readonly value="'+esc(adminKey())+'"><button type="button" class="btn btn-ghost btn-sm" id="btnCopyKey">Copy</button></div></div></div>'+
+  '<details class="update" id="updatePanel"><summary>Ek Baar Ka Update</summary>'+
+  '<p style="margin-top:10px;color:var(--muted)">PIN, Submit aur Submissions wala system chalane ke liye ye naya code apne Google setup me ek baar daalna hai. Isse video files bhi gallery me aane lagengi.</p>'+
+  '<ol><li>Neeche wala poora code copy karo.</li><li>Apna Google Apps Script project kholo, purana code mita kar ye paste karo.</li><li><b>Deploy → Manage deployments → pencil (edit) → Version: New version → Deploy</b> karo. Link wahi purani rahegi.</li><li>Phir yahan Submissions khol kar dekho — customer ki submit ki hui selection yahan dikhegi.</li></ol>'+
+  '<textarea class="code-box" id="codeBox" readonly>'+esc(codeGs(adminKey()))+'</textarea>'+
+  '<div class="btn-row" style="margin-top:12px"><button type="button" class="btn btn-gold" id="btnCopyCode">Code Copy Karo</button></div></details></section>'+
   '</main>';
   $("#catRows").appendChild(catRow("Wedding",""));
+  $("#btnPinGen").onclick=()=>{$("#fPin").value=randomPin();toast("Naya PIN ban gaya")};
+  $("#btnCopyKey").onclick=()=>copyText(adminKey(),"Admin key copy ho gayi");
+  $("#btnCopyCode").onclick=()=>copyText(codeGs(adminKey()),"Code copy ho gaya, ab Google setup me paste karo");
   $$("[data-chip]").forEach(b=>b.onclick=()=>{const n=b.dataset.chip;
     if(n&&$$("#catRows .cat-name").some(i=>i.value.trim().toLowerCase()===n.toLowerCase())){toast(n+" pehle se hai");return}
     const r=catRow(n,"");$("#catRows").appendChild(r);r.querySelector(n?".cat-link":".cat-name").focus()});
   $$(".admin-nav button").forEach(b=>b.onclick=()=>{
     $$(".admin-nav button").forEach(x=>x.classList.toggle("on",x===b));
-    ["create","list","set"].forEach(v=>$("#v-"+v).classList.toggle("hidden",v!==b.dataset.v));
-    if(b.dataset.v==="list")renderGalleries()});
+    ["create","list","subs","set"].forEach(v=>$("#v-"+v).classList.toggle("hidden",v!==b.dataset.v));
+    if(b.dataset.v==="list")renderGalleries();if(b.dataset.v==="subs")renderSubmissions()});
   $("#btnSaveSet").onclick=()=>{localStorage.setItem(LS_SET,JSON.stringify({
     studio:$("#sStudio").value.trim(),wa:$("#sWa").value.replace(/\D/g,"").slice(-10),
     wm:$("#sWm").checked,wmText:$("#sWmText").value.trim()}));
@@ -238,18 +398,21 @@ function renderAdmin(){
       const l=r.querySelector(".cat-link").value.trim();if(!n&&!l)return;
       const f=folderIdFrom(l);if(!n||!f){bad="Har function ka naam aur uske folder ki sahi Drive link daalo.";return}
       cats.push({n:n,f:f})});
+    const pin=$("#fPin").value.trim();
     if(!customer)bad="Customer ka naam likho.";
+    else if(pin&&!/^\d{4,6}$/.test(pin))bad="PIN 4 se 6 ank ka rakho, ya khali chhod do.";
     else if(!cats.length&&!bad)bad="Kam se kam ek function ki Drive link daalo.";
     if(bad){err.textContent=bad;err.style.display="block";err.scrollIntoView({behavior:"smooth",block:"center"});return}
     const st=settings();
     const g={id:Date.now(),customer:customer,studio:$("#fStudio").value.trim(),
       wa:$("#fWa").value.replace(/\D/g,"").slice(-10),lim:parseInt($("#fLim").value)||0,
-      wk:st.wm,wmText:st.wmText||$("#fStudio").value.trim(),cats:cats,created:new Date().toISOString()};
+      wk:st.wm,wmText:st.wmText||$("#fStudio").value.trim(),pin:pin,cats:cats,created:new Date().toISOString()};
     const all=loadJSON(LS_GAL,[]);all.unshift(g);localStorage.setItem(LS_GAL,JSON.stringify(all));
     localStorage.setItem(LS_SET,JSON.stringify(Object.assign(st,{studio:g.studio,wa:g.wa})));
     const link=buildLink(g);
-    $("#successLink").value=link;
-    $("#btnWa").href="https://wa.me/?text="+encodeURIComponent("Namaste "+customer+" ji, aapki wedding photos ki gallery taiyaar hai. Is link ko khol kar apni pasand ki photos select kar dijiye:\n"+link);
+    $("#successLink").value=link;$("#successPin").textContent=g.pin||"—";
+    $("#btnCopyPin").onclick=()=>copyText(g.pin||"","PIN copy ho gaya");
+    $("#btnWa").href="https://wa.me/?text="+encodeURIComponent("Namaste "+customer+" ji, aapki wedding photos ki gallery taiyaar hai. Is link ko khol kar apni pasand ki photos select kar dijiye:\n"+link+(g.pin?"\n\nGallery PIN: "+g.pin:""));
     $("#btnPrev").href=link;
     $("#btnCopy").onclick=()=>copyText(link,"Link copy ho gayi, ab customer ko WhatsApp par bhej do");
     const sc=$("#success");sc.style.display="block";sc.scrollIntoView({behavior:"smooth"});
@@ -261,16 +424,52 @@ function renderGalleries(){
   box.innerHTML="";
   all.forEach(g=>{const link=buildLink(g);const d=document.createElement("div");d.className="gal-card";
     d.innerHTML="<h3>"+esc(g.customer)+'</h3><div class="gal-meta">'+new Date(g.created).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+(g.lim?" · Limit "+g.lim+" photos":"")+"</div>"+
-    g.cats.map(c=>'<span class="tag">'+esc(c.n)+"</span>").join("")+
+    g.cats.map(c=>'<span class="tag">'+esc(c.n)+"</span>").join("")+(g.pin?'<div style="margin:8px 0;font-weight:600;color:var(--deep)">PIN: '+esc(g.pin)+"</div>":"")+
     '<div class="link-box"><input type="text" readonly value="'+esc(link)+'"></div>'+
     '<div class="btn-row"><button class="btn btn-gold btn-sm act-copy">Link Copy Karo</button>'+
-    '<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent("Namaste "+g.customer+" ji, aapki wedding photos ki gallery taiyaar hai. Is link ko khol kar apni pasand ki photos select kar dijiye:\n"+link)+'">WhatsApp Bhejo</a>'+
+    '<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent("Namaste "+g.customer+" ji, aapki wedding photos ki gallery taiyaar hai. Is link ko khol kar apni pasand ki photos select kar dijiye:\n"+link+(g.pin?"\n\nGallery PIN: "+g.pin:""))+'">Link + PIN WhatsApp Bhejo</a>'+
     '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="'+esc(link)+'">Khud Dekho</a>'+
     '<button class="btn btn-ghost btn-sm act-del" style="color:#a33">Delete</button></div>';
     d.querySelector(".act-copy").onclick=()=>copyText(link,"Link copy ho gayi, ab customer ko WhatsApp par bhej do");
     d.querySelector(".act-del").onclick=()=>{if(!confirm(g.customer+" ki gallery delete kar dein?"))return;
       localStorage.setItem(LS_GAL,JSON.stringify(loadJSON(LS_GAL,[]).filter(x=>x.id!==g.id)));renderGalleries();toast("Gallery delete ho gayi")};
     box.appendChild(d)})}
+
+
+function jsonpUrl(url){return new Promise((res,rej)=>{
+  const cb="wgcb"+Date.now()+Math.floor(Math.random()*1e6);
+  const sc=document.createElement("script");
+  const timer=setTimeout(()=>{cleanup();rej(new Error("timeout"))},30000);
+  function cleanup(){clearTimeout(timer);delete window[cb];sc.remove()}
+  window[cb]=data=>{cleanup();res(data)};
+  sc.onerror=()=>{cleanup();rej(new Error("load"))};
+  sc.src=url+(url.includes("?")?"&":"?")+"callback="+cb;
+  document.head.appendChild(sc)})}
+function renderSubmissions(){
+  const box=$("#subList");
+  box.innerHTML='<div class="msg"><div class="spin"></div>Submissions aa rahi hain…</div>';
+  jsonpUrl(SCRIPT_URL+"?action=submissions&key="+encodeURIComponent(adminKey())).then(d=>{
+    if(!d||!d.ok)throw new Error("bad");
+    const list=d.submissions||[];
+    if(!list.length){box.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">Abhi koi submission nahi aayi hai. Customer gallery me selection karke "Submit Karo" dabayega to yahan dikhegi.</div>';return}
+    box.innerHTML="";
+    list.forEach(sub=>{const card=document.createElement("div");card.className="gal-card";
+      const when=new Date(sub.submittedAt||sub.date||Date.now()).toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
+      card.innerHTML="<h3>"+esc(sub.customer||"Customer")+'</h3><div class="gal-meta">'+when+" · Kul "+(sub.total||0)+" photos"+(sub.note?" · Note: "+esc(sub.note):"")+"</div>"+
+      (sub.categories||[]).map(c=>'<span class="tag">'+esc(c.name)+": "+(c.count!=null?c.count:(c.files||[]).length)+"</span>").join("")+
+      '<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--deep);font-weight:600">Photo ke naam dekho</summary><div class="sub-files">'+
+      esc((sub.categories||[]).map(c=>c.name+":\n"+(c.files||[]).map((f,i)=>(i+1)+". "+f).join("\n")).join("\n\n"))+"</div></details>"+
+      '<div class="btn-row" style="margin-top:12px"><button class="btn btn-gold btn-sm act-txt">TXT Download</button>'+
+      '<button class="btn btn-ghost btn-sm act-copy">List Copy</button></div>';
+      card.querySelector(".act-txt").onclick=()=>{
+        const blob=new Blob([submissionTxt(sub)],{type:"text/plain;charset=utf-8"});
+        const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+        a.download=(sub.customer||"Customer")+" - Photo Selection.txt";a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("TXT file download ho gayi")};
+      card.querySelector(".act-copy").onclick=()=>copyText(submissionTxt(sub),"Selection list copy ho gayi");
+      box.appendChild(card)});
+  }).catch(()=>{box.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">Submissions abhi load nahi ho rahi. Pehle Settings me <b>Ek Baar Ka Update</b> wala naya code apne Google setup me paste karke naya version deploy karo, phir yahan dobara dekho.</div>'});
+}
 
 /* ================= CUSTOMER GALLERY ================= */
 function jsonp(folderId){return new Promise((res,rej)=>{
@@ -312,6 +511,29 @@ const Sound={ctx:null,master:null,on:false,timer:null,
   paint(){const b=$("#soundBtn");if(b)b.textContent=this.on?"♪ Sound On":"♪ Sound Off"}};
 
 function renderCustomer(p){
+  const ph=p.get("ph");
+  if(ph&&sessionStorage.getItem("wg_unlock_"+ph)!=="1"){renderPinLock(p,ph);return}
+  renderCustomerGallery(p)}
+function renderPinLock(p,ph){
+  const customer=p.get("c")||"Customer",studio=p.get("st")||"";
+  let cats=[];try{cats=JSON.parse(p.get("cats")||"[]")}catch(e){}
+  const theme=themeKey(cats.length?cats[0].n:"Wedding");
+  document.body.dataset.theme=theme;document.title=customer+" — Photo Selection";
+  $("#app").innerHTML='<div class="toran">'+toranSVG(theme)+'</div><div class="lock"><div class="lock-card" id="lockCard">'+
+  '<div class="fn-label">Photo Selection Gallery</div><h1>'+esc(customer)+'</h1>'+
+  (studio?'<div class="cust-name">'+esc(studio)+'</div>':"")+
+  '<div class="rule"><span></span></div><p style="color:var(--muted)">Gallery kholne ke liye photographer ne jo <b>PIN</b> bheja hai, wo daalo.</p>'+
+  '<input type="tel" id="pinInput" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="one-time-code">'+
+  '<div class="err" id="pinErr"></div><button class="btn btn-main" id="pinBtn">Gallery Kholo</button></div></div>';
+  const tryUnlock=()=>{const v=$("#pinInput").value.trim();
+    if(pinHash(v)===ph){sessionStorage.setItem("wg_unlock_"+ph,"1");renderCustomerGallery(p)}
+    else{const err=$("#pinErr");err.textContent="PIN galat hai, dobara check karke daalo.";err.style.display="block";
+      const card=$("#lockCard");card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");
+      $("#pinInput").value="";$("#pinInput").focus()}};
+  $("#pinBtn").onclick=tryUnlock;
+  $("#pinInput").addEventListener("keydown",e=>{if(e.key==="Enter")tryUnlock()});
+  setTimeout(()=>$("#pinInput").focus(),300)}
+function renderCustomerGallery(p){
   let cats=[];try{cats=JSON.parse(p.get("cats")||"[]")}catch(e){}
   cats=cats.filter(c=>c&&c.n&&c.f);
   const customer=p.get("c")||"Customer",studio=p.get("st")||"",wa=(p.get("w")||"9548486659").replace(/\D/g,"").slice(-10);
@@ -336,7 +558,8 @@ function renderCustomer(p){
   '<div class="bar"><div class="bar-in"><span class="cnt" id="barCnt">0 photo select hui</span>'+
   '<button class="btn btn-ghost" id="btnSelOnly">Selected Dekho</button>'+
   '<button class="btn btn-ghost" id="btnCopyList">List Copy Karo</button>'+
-  '<button class="btn btn-wa" id="btnSend">Selection Bhej Do</button></div></div>'+
+  '<button class="btn btn-wa" id="btnSend">Review / Submit Karo</button></div></div>'+
+  '<div class="review" id="review"><div class="review-in" id="reviewIn"></div></div>'+
   '<div class="lb" id="lb"><button class="lb-close" id="lbClose" aria-label="Band karo">✕</button>'+
   '<button class="lb-nav lb-prev" id="lbPrev" aria-label="Pichli photo">‹</button>'+
   '<div><div class="lb-frame" id="lbFrame"></div><div class="lb-count" id="lbCount" style="text-align:center"></div>'+
@@ -362,12 +585,12 @@ function renderCustomer(p){
     $("#barCnt").textContent=selected.size+" photo select hui"+(lim?" / "+lim:"")}
   function paintTabs(){const box=$("#catTabs");box.innerHTML="";
     const mk=(label,count,cover,val)=>{const b=document.createElement("button");
-      b.className="cat-card"+(state.active===val?" on":"");
+      b.className="cat-card"+(val==="all"?" all-card":"")+(state.active===val?" on":"");
       b.innerHTML=(cover?'<img src="'+thumb(cover,600)+'" alt="" loading="lazy">':'<img alt="">')+
         '<div class="cn">'+esc(label)+'</div><div class="cc">'+count+' photos</div>';
       b.onclick=()=>{state.active=val;state.selOnly=false;$("#btnSelOnly").textContent="Selected Dekho";paintHead();paintTabs();renderGrid()};
       box.appendChild(b)};
-    if(state.cats.length>1)mk("Saari Photos",allFiles().length,(allFiles()[0]||{}).id,"all");
+    if(state.cats.length>1)mk("All — Saari Photos",allFiles().length,(allFiles()[0]||{}).id,"all");
     state.cats.forEach((c,i)=>mk(c.name,c.loaded?c.files.length:"…",(c.files[0]||{}).id,i))}
   const reveal=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");reveal.unobserve(e.target)}}),{rootMargin:"120px"});
   function tile(f,idx){const key=f.ci+":"+f.id;const d=document.createElement("div");
@@ -438,9 +661,53 @@ function renderCustomer(p){
       lines.push(c.name+" ("+sel.length+" photos):");
       sel.forEach((f,i)=>lines.push((i+1)+". "+f.name));lines.push("")});
     lines.push("Kul select hui: "+total+" photos");return{txt:lines.join("\n"),total:total}}
-  $("#btnSend").onclick=()=>{const s=selectionText();
-    if(!s.total){toast("Pehle kuch photos select karo, dil wala button dabao");return}
-    window.open("https://wa.me/91"+wa+"?text="+encodeURIComponent(s.txt),"_blank")};
+  function groupedSelection(){return state.cats.map((c,ci)=>{
+      const sel=c.files.filter(f=>selected.has(ci+":"+f.id));
+      return{name:c.name,count:sel.length,files:sel.map(f=>f.name),thumbs:sel.map(f=>f.id)}})
+      .filter(g=>g.count>0)}
+  function openReview(){const groups=groupedSelection();
+    const total=groups.reduce((a,g)=>a+g.count,0);
+    if(!total){toast("Pehle kuch photos select karo, dil wala button dabao");return}
+    const box=$("#reviewIn");
+    box.innerHTML='<h2>Selection Review Karo</h2>'+
+    '<p style="color:var(--muted);margin:8px 0 4px">'+esc(customer)+' — kul <b>'+total+' photos</b> select hui hain'+(lim?" (limit "+lim+")":"")+'. Sab sahi hai to neeche Submit kar do.</p>'+
+    groups.map(g=>'<div class="rev-group"><b style="color:var(--deep);font-size:1.1rem">'+esc(g.name)+' — '+g.count+' photos</b>'+
+      '<div class="rev-thumbs">'+g.thumbs.map(id=>'<img src="'+thumb(id,300)+'" alt="" loading="lazy">').join("")+"</div></div>").join("")+
+    '<div class="field" style="margin-top:18px"><label class="f">Tumhara Naam</label><input type="text" id="revName" value="'+esc(customer)+'"></div>'+
+    '<div class="field"><label class="f">Kuch kehna hai to yahan likho (optional)</label><textarea id="revNote" placeholder="e.g. Album ke cover ke liye pehli wali photo rakhna"></textarea></div>'+
+    '<div class="err" id="revErr"></div>'+
+    '<div class="btn-row"><button class="btn btn-ghost" id="revBack">Wapas — Aur Photo Chuno</button>'+
+    '<button class="btn btn-wa" id="revWa">WhatsApp Par Bhejo</button>'+
+    '<button class="btn btn-gold" id="revSubmit">Submit Karo</button></div>';
+    $("#review").classList.add("open");document.body.style.overflow="hidden";$("#review").scrollTop=0;
+    $("#revBack").onclick=closeReview;
+    $("#revWa").onclick=()=>window.open("https://wa.me/91"+wa+"?text="+encodeURIComponent(selectionText().txt),"_blank");
+    $("#revSubmit").onclick=submitSelection}
+  function closeReview(){$("#review").classList.remove("open");document.body.style.overflow=""}
+  function submitSelection(){const btn=$("#revSubmit");btn.disabled=true;btn.textContent="Bhej rahe hain…";
+    const groups=groupedSelection();
+    const payload={customer:($("#revName").value.trim()||customer),studio:studio,
+      note:$("#revNote").value.trim(),submittedAt:new Date().toISOString(),
+      total:groups.reduce((a,g)=>a+g.count,0),
+      categories:groups.map(g=>({name:g.name,count:g.count,files:g.files}))};
+    fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})
+    .then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error("bad");showDone(true)})
+    .catch(()=>{btn.disabled=false;btn.textContent="Submit Karo";
+      const err=$("#revErr");
+      err.innerHTML="Submit confirm nahi ho paya. Ek baar phir <b>Submit Karo</b> dabao, ya <b>WhatsApp Par Bhejo</b> se selection bhej do — dono se photographer ko list mil jayegi.";
+      err.style.display="block";err.scrollIntoView({behavior:"smooth",block:"center"})})}
+  function showDone(confirmed){const s=selectionText();
+    $("#reviewIn").innerHTML='<div style="text-align:center;padding:40px 0"><div class="fn-label">Dhanyavaad</div>'+
+    '<h2 style="font-size:3rem">Selection mil gayi hai</h2>'+
+    '<p style="color:var(--muted);margin:12px auto 26px;max-width:460px">Tumhari <b>'+s.total+' photos</b> ki selection photographer ke paas pahunch gayi hai. Album banne par wo tumhe bata dega.</p>'+
+    '<div class="btn-row" style="max-width:560px;margin:0 auto">'+
+    '<button class="btn btn-wa" id="doneWa">WhatsApp Par Bhi Bhejo</button>'+
+    '<button class="btn btn-ghost" id="doneBack">Selection Badalni Hai</button></div>'+
+    '<p style="color:var(--muted);margin-top:16px;font-size:.92rem">Selection badal kar dobara submit kar sakte ho, nayi wali hi final mani jayegi.</p></div>';
+    $("#review").scrollTop=0;
+    $("#doneWa").onclick=()=>window.open("https://wa.me/91"+wa+"?text="+encodeURIComponent(s.txt),"_blank");
+    $("#doneBack").onclick=closeReview}
+  $("#btnSend").onclick=openReview;
   $("#btnCopyList").onclick=()=>{const s=selectionText();
     if(!s.total){toast("Pehle kuch photos select karo");return}
     copyText(s.txt,"Selection list copy ho gayi")};
