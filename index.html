@@ -363,7 +363,7 @@ function renderCustomer(p){
   function paintTabs(){const box=$("#catTabs");box.innerHTML="";
     const mk=(label,count,cover,val)=>{const b=document.createElement("button");
       b.className="cat-card"+(state.active===val?" on":"");
-      b.innerHTML=(cover?'<img src="'+thumb(cover,400)+'" alt="" loading="lazy">':'<img alt="">')+
+      b.innerHTML=(cover?'<img src="'+thumb(cover,800)+'" alt="" loading="lazy">':'<img alt="">')+
         '<div class="cn">'+esc(label)+'</div><div class="cc">'+count+' photos</div>';
       b.onclick=()=>{state.active=val;state.selOnly=false;$("#btnSelOnly").textContent="Selected Dekho";paintHead();paintTabs();renderGrid()};
       box.appendChild(b)};
@@ -373,7 +373,7 @@ function renderCustomer(p){
   function tile(f,idx){const key=f.ci+":"+f.id;const d=document.createElement("div");
     d.className="tile"+(selected.has(key)?" sel":"");d.dataset.key=key;
     const wm=wk?'<div class="wm">'+("<span>"+esc(wmText)+"</span>").repeat(6)+"</div>":"";
-    d.innerHTML='<div class="ph"><img src="'+thumb(f.id,500)+'" alt="'+esc(f.cat)+' photo" loading="lazy" decoding="async" draggable="false">'+
+    d.innerHTML='<div class="ph"><img src="'+thumb(f.id,900)+'" alt="'+esc(f.cat)+' photo" loading="lazy" decoding="async" draggable="false">'+
       wm+(f.video?'<div class="play"><span><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></div>':"")+
       '<div class="shield"></div><span class="badge">✓ Select ho gayi</span>'+
       (state.active==="all"||state.selOnly?'<span class="catlab">'+esc(f.cat)+"</span>":"")+
@@ -412,11 +412,11 @@ function renderCustomer(p){
   function paintLb(){const f=state.list[state.lbIdx];if(!f)return;
     $("#lbFrame").innerHTML=f.video?
       '<video controls controlsList="nodownload" playsinline poster="'+thumb(f.id,800)+'" src="https://drive.google.com/uc?export=download&id='+encodeURIComponent(f.id)+'"></video>':
-      '<img src="'+thumb(f.id,1400)+'" alt="'+esc(f.cat)+' photo" draggable="false">';
+      '<img src="'+thumb(f.id,1600)+'" alt="'+esc(f.cat)+' photo" draggable="false">';
     $("#lbCount").textContent=(state.lbIdx+1)+" / "+state.list.length+"  ·  "+f.cat;
     paintLbBtn();
     [state.lbIdx-1,state.lbIdx+1].forEach(i=>{const n=state.list[i];
-      if(n&&!n.video){const im=new Image();im.src=thumb(n.id,1400)}})}
+      if(n&&!n.video){const im=new Image();im.src=thumb(n.id,1600)}})}
   function paintLbBtn(){const f=state.list[state.lbIdx],b=$("#lbSel");if(!f||!b)return;
     const on=selected.has(f.ci+":"+f.id);
     b.textContent=on?"Selection Hatao":"Ye Photo Select Karo";
