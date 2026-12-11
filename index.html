@@ -186,6 +186,37 @@ details.update ol{margin:12px 0 12px 20px;line-height:1.7;color:var(--ink)}
 .done-sum{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0}
 .done-sum span{background:#fff;border:1px solid #9fd3ab;color:#145c2e;border-radius:999px;padding:7px 15px;font-weight:600}
 .btn-wa-big{font-size:1.15rem;padding:18px 30px;width:100%;box-shadow:0 12px 28px rgba(31,170,85,.35)}
+body[data-theme="selected"]{--bg:#2a0e13;--surface:#3d1620;--ink:#f7e8d0;--muted:#d8b98a;--accent:#e8c26a;--accent2:#b98a2f;--gold:#d9a93f;--line:#7a4a2a;--deep:#ffe9bd}
+body[data-theme="selected"] .howto{background:#3d1620;color:#ffe9bd}
+body[data-theme="selected"] .cat-card{background:#3d1620;color:#f7e8d0}
+body[data-theme="selected"] .cat-card .cn{color:#ffe9bd}
+body[data-theme="selected"] .bar{background:rgba(42,14,19,.94)}
+body[data-theme="selected"] .bar .cnt{color:#ffe9bd}
+body[data-theme="selected"] .btn-ghost{color:#ffe9bd}
+.cat-card.sel-card{flex-basis:176px;border:2px solid var(--gold);background:linear-gradient(180deg,#4a1a24,#2a0e13);color:#f7e8d0}
+.cat-card.sel-card .cn{color:#ffe9bd;font-size:1.35rem}
+.cat-card.sel-card .cc{color:#d8b98a}
+.prog-wrap{position:sticky;top:0;z-index:55;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--gold);padding:10px 18px}
+.prog-in{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.prog-text{font-weight:700;color:var(--deep);white-space:nowrap;font-size:.98rem}
+.prog-track{flex:1;height:12px;border-radius:999px;background:rgba(140,110,60,.25);overflow:hidden;border:1px solid var(--gold)}
+.prog-fill{height:100%;width:0;border-radius:999px;transition:width .4s ease,background .4s}
+.prog-fill.green{background:#2e9e52}.prog-fill.gold{background:#d9a93f}.prog-fill.red{background:#c0392b}
+.cover-badge{position:absolute;left:8px;top:38px;z-index:6;background:linear-gradient(180deg,#e8c26a,#b98a2f);color:#2a0e13;font-size:.72rem;font-weight:700;letter-spacing:.05em;padding:5px 10px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.tile.is-cover{box-shadow:0 0 0 3px #d9a93f,0 16px 36px rgba(160,110,10,.45)}
+.cover-btn{position:absolute;right:8px;top:8px;z-index:6;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.85);background:rgba(42,14,19,.72);color:#e8c26a;font-size:1.25rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 14px rgba(60,35,5,.3)}
+.cover-btn.on{background:linear-gradient(180deg,#e8c26a,#b98a2f);color:#2a0e13}
+.sel-head{max-width:820px;margin:0 auto;padding:24px 18px 0;text-align:center}
+.cover-hero{max-width:520px;margin:0 auto 18px;background:#fffdf7;padding:10px 10px 16px;border:2px solid #d9a93f;box-shadow:0 22px 50px rgba(0,0,0,.45)}
+.cover-hero img{width:100%;max-height:52vh;object-fit:cover;display:block}
+.cover-hero .ch-label{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700;color:#571414;margin-top:10px}
+.sel-chips{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin:16px 0 4px}
+.sel-chip{border:1px solid #d9a93f;background:transparent;color:#ffe9bd;border-radius:999px;padding:10px 18px;min-height:44px;font-size:.96rem;font-weight:600}
+.sel-chip.on{background:#d9a93f;color:#2a0e13}
+.sel-prog{max-width:620px;margin:14px auto 0}
+.tag.cover-tag{background:#fdf3d8;font-weight:700}
+.copy-result{margin-top:10px;font-size:.95rem;color:var(--deep);font-weight:600}
+.copy-result a{color:var(--accent)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.tile{opacity:1;transform:none}}
 </style>
 </head>
@@ -266,13 +297,20 @@ function musicUrlFrom(v){v=String(v||"").trim();if(!v)return "";
   return ""}
 function volumeGain(catPct,custPct){return (clampVolume(catPct,25)/100)*(clampVolume(custPct,100)/100)}
 function isClosedConfig(cfg){return !!(cfg&&(cfg.closed||cfg.submitted))}
-function englishSelectionText(customer,studio,groups,note){
+function progressInfo(count,lim){count=count||0;lim=lim||0;
+  if(!lim)return{text:count+" selected",pct:count?100:0,cls:"green"};
+  const pct=Math.min(100,Math.round(count/lim*100));
+  const cls=count>=lim?"red":(pct>=75?"gold":"green");
+  return{text:count+" of "+lim+" selected",pct:pct,cls:cls}}
+function coverLabel(cover){return cover&&cover.name?("Album Cover: "+cover.name+(cover.category?" ("+cover.category+")":"")):""}
+function englishSelectionText(customer,studio,groups,note,cover){
   const lines=["Namaste,","I have selected my photos. Here is my selection record:",""];
   let total=0;
   (groups||[]).forEach(g=>{const files=(g.items?g.items.map(f=>f.name):g.files)||[];
     if(!files.length)return;total+=files.length;
     lines.push(g.name+" ("+files.length+" photos):");
     files.forEach((f,i)=>lines.push((i+1)+". "+f));lines.push("")});
+  if(cover&&cover.name){lines.push(coverLabel(cover));lines.push("")}
   lines.push("Total selected: "+total+" photos");
   if(note){lines.push("");lines.push("Note: "+note)}
   lines.push("");lines.push("Thank you,");lines.push(customer||"Customer");
@@ -288,6 +326,7 @@ function buildSubmission(o){
     galleryCode:o.code||"",code:o.code||"",
     categoriesConfig:(o.catsConfig||[]).map(c=>({name:c.n||c.name||"",folderId:c.f||c.folderId||c.folder||"",
       music:c.m||c.music||"",musicVolume:clampVolume(c.mv!=null?c.mv:c.musicVolume,25)})),
+    cover:o.cover||null,
     total:categories.reduce((a,c)=>a+c.count,0),categories:categories,
     selectedFiles:categories.flatMap(c=>c.items)}}
 function galleryConfig(g){return{cats:g.cats,customer:g.customer,studio:g.studio||"",
@@ -304,6 +343,7 @@ function configToParams(cfg,code){const q=new URLSearchParams();
 function waShareText(customer,link,pin,expiresAt){return "Namaste "+customer+" ji, Jeetu Photo Studio ki taraf se aapki wedding photos ki gallery taiyaar hai. Is link ko khol kar apni pasand ki photos select kar dijiye:\n"+link+(pin?"\n\nGallery PIN: "+pin:"")+(expiresAt?"\n\nYe link "+fmtExpiry(expiresAt)+" tak chalega, please samay par photo select kar lein.":"")+"\n\n— Jeetu Photo Studio"}
 function submissionTxt(sub){const lines=[];
   lines.push("Photo Selection — "+galleryNameOf(sub)+" gallery");
+  if(sub.cover&&sub.cover.name)lines.push(coverLabel(sub.cover));
   if(sub.customer&&normName(sub.customer)!==normName(galleryNameOf(sub)))lines.push("Customer: "+sub.customer);
   lines.push("Studio: "+(sub.studio||STUDIO_DEFAULT));
   lines.push("Date: "+new Date(sub.submittedAt||sub.date||Date.now()).toLocaleString("en-IN"));
@@ -352,6 +392,7 @@ function codeGs(adminKey){return [
 "    if (sub && sub.action === 'saveGallery') return saveGallery_(sub);",
 "    if (sub && sub.action === 'updateGallery') return updateGallery_(sub);",
 "    if (sub && sub.action === 'closeGallery') return closeGallery_(sub);",
+"    if (sub && sub.action === 'copySelected') return copySelected_(sub);",
 "    if (!sub || !Array.isArray(sub.categories)) throw new Error('Galat data');",
 "    sub.id = String(Date.now());",
 "    if (!sub.submittedAt) sub.submittedAt = new Date().toISOString();",
@@ -461,6 +502,7 @@ function codeGs(adminKey){return [
 "  var lines = ['Photo Selection - ' + (sub.customer || 'Customer')];",
 "  lines.push('Studio: ' + (sub.studio || 'Jeetu Photo Studio'));",
 "  lines.push('Date: ' + (sub.submittedAt || sub.date || ''));",
+"  if (sub.cover && sub.cover.name) lines.push('Album Cover: ' + sub.cover.name + (sub.cover.category ? ' (' + sub.cover.category + ')' : ''));",
 "  if (sub.note) lines.push('Customer ka note: ' + sub.note);",
 "  lines.push('');",
 "  (sub.categories || []).forEach(function(c) {",
@@ -470,6 +512,39 @@ function codeGs(adminKey){return [
 "  });",
 "  lines.push('Kul select hui: ' + sub.total + ' photos');",
 "  return lines.join('\\n');",
+"}",
+"",
+"function folderIn_(parent, name) {",
+"  var it = parent ? parent.getFoldersByName(name) : DriveApp.getFoldersByName(name);",
+"  if (it.hasNext()) return it.next();",
+"  return parent ? parent.createFolder(name) : DriveApp.createFolder(name);",
+"}",
+"",
+"function copySelected_(body) {",
+"  if (!body || body.key !== ADMIN_KEY) return jsonOut_({ok:false, error:'Galat key'});",
+"  var customer = String(body.customer || body.gallery || 'Customer').replace(/[^A-Za-z0-9 _-]/g,'').trim() || 'Customer';",
+"  var cats = Array.isArray(body.categories) ? body.categories : [];",
+"  if (!cats.length) return jsonOut_({ok:false, error:'Selection data nahi mila'});",
+"  var root = folderIn_(null, customer + ' - Selected');",
+"  var copied = 0, skipped = 0, failed = 0;",
+"  cats.forEach(function(c) {",
+"    var subName = String(c.name || 'Photos').replace(/[^A-Za-z0-9 _-]/g,'').trim() || 'Photos';",
+"    var sub = folderIn_(root, subName);",
+"    var existing = {};",
+"    var fit = sub.getFiles();",
+"    while (fit.hasNext()) existing[fit.next().getName()] = true;",
+"    (c.items || []).forEach(function(f) {",
+"      if (!f || !f.id || !f.name) { failed++; return; }",
+"      if (existing[f.name]) { skipped++; return; }",
+"      try { DriveApp.getFileById(f.id).makeCopy(f.name, sub); existing[f.name] = true; copied++; }",
+"      catch (err) { failed++; }",
+"    });",
+"  });",
+"  var txt = body.txt || submissionTxt_(body);",
+"  var tit = root.getFilesByName('selection.txt');",
+"  if (tit.hasNext()) tit.next().setContent(txt);",
+"  else root.createFile('selection.txt', txt, 'text/plain');",
+"  return jsonOut_({ok:true, folderUrl: root.getUrl(), folderName: root.getName(), copied: copied, skipped: skipped, failed: failed});",
 "}",
 "",
 "function listFolder_(folderId) {",
@@ -751,17 +826,39 @@ function renderSubmissions(){
         card.style.cssText="border-top:1px solid var(--line,#e5d9bd);padding:14px 0 4px;margin-top:10px";
         const when=new Date(sub.submittedAt||sub.date||Date.now()).toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
         card.innerHTML='<div class="gal-meta">'+when+" · Kul "+(sub.total||0)+" photos"+(sub.customer&&normName(sub.customer)!==grp.key?" · "+esc(sub.customer):"")+(sub.note?" · Note: "+esc(sub.note):"")+"</div>"+
+        (sub.cover&&sub.cover.name?'<span class="tag cover-tag">★ Album Cover: '+esc(sub.cover.name)+(sub.cover.category?" ("+esc(sub.cover.category)+")":"")+"</span>":"")+
         (sub.categories||[]).map(c=>'<span class="tag">'+esc(c.name)+": "+(c.count!=null?c.count:(c.files||[]).length)+"</span>").join("")+
         '<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--deep);font-weight:600">Photo ke naam dekho</summary><div class="sub-files">'+
         esc((sub.categories||[]).map(c=>c.name+":\n"+(c.files||[]).map((f,i)=>(i+1)+". "+f).join("\n")).join("\n\n"))+"</div></details>"+
         '<div class="btn-row" style="margin-top:12px"><button class="btn btn-gold btn-sm act-txt">TXT Download</button>'+
-        '<button class="btn btn-ghost btn-sm act-copy">List Copy</button></div>';
+        '<button class="btn btn-ghost btn-sm act-copy">List Copy</button>'+
+        '<button class="btn btn-main btn-sm act-selcopy" style="width:auto">Selected Photos Copy Karo</button></div>'+
+        '<div class="copy-result"></div>';
         card.querySelector(".act-txt").onclick=()=>{
           const blob=new Blob([submissionTxt(sub)],{type:"text/plain;charset=utf-8"});
           const a=document.createElement("a");a.href=URL.createObjectURL(blob);
           a.download=galleryNameOf(sub)+" - Photo Selection.txt";a.click();
           setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("TXT file download ho gayi")};
         card.querySelector(".act-copy").onclick=()=>copyText(submissionTxt(sub),"Selection list copy ho gayi");
+        card.querySelector(".act-selcopy").onclick=e=>{
+          const btn=e.currentTarget,out=card.querySelector(".copy-result");
+          const cats=(sub.categories||[]).map(c=>({name:c.name,
+            items:(c.items&&c.items.length?c.items:(c.files||[]).map((n,i)=>({name:n,id:(c.fileIds||[])[i]||""})))
+              .filter(f=>f.id&&f.name)}));
+          if(!cats.some(c=>c.items.length)){out.textContent="Is purani submission me photo ID nahi hai, isliye copy nahi ho sakta. TXT se naam milakar copy karo.";return}
+          btn.disabled=true;btn.textContent="Copy ho raha hai…";out.textContent="Drive me Selected folder ban raha hai, thoda intezaar karo…";
+          fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+            body:JSON.stringify({action:"copySelected",key:adminKey(),customer:galleryNameOf(sub),
+              gallery:sub.gallery||"",cover:sub.cover||null,total:sub.total||0,
+              note:sub.note||"",studio:sub.studio||"",submittedAt:sub.submittedAt||sub.date||"",
+              txt:submissionTxt(sub),categories:cats})})
+          .then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error("bad");
+            out.innerHTML="✓ Ho gaya — "+d.copied+" photos copy hui"+
+              (d.skipped?", "+d.skipped+" pehle se thi (chhod di)":"")+
+              (d.failed?", "+d.failed+" copy nahi hui":"")+
+              '. <a href="'+esc(d.folderUrl)+'" target="_blank" rel="noopener">Drive folder kholo</a>'})
+          .catch(()=>{out.textContent="Copy nahi hua. Pehle Settings → Ek Baar Ka Update wala naya code deploy karo, phir dobara try karo."})
+          .then(()=>{btn.disabled=false;btn.textContent="Selected Photos Copy Karo"})};
         sec.appendChild(card)});
       box.appendChild(sec)});
     if(pendingSubFocus){const el=document.getElementById("subgrp-"+pendingSubFocus.replace(/[^a-z0-9]+/g,"-"));
@@ -905,8 +1002,11 @@ function renderCustomerGallery(p){
   document.title=customer+" — Jeetu Photo Studio Photo Selection";
   const selKey="wg_sel_"+cats.map(c=>c.f).join("_");
   const selected=new Set(loadJSON(selKey,[]));
+  const coverKey=selKey+"_cover";
+  let cover=loadJSON(coverKey,null);
+  if(!cover||typeof cover.ci!=="number"||!cover.id)cover=null;
   const state={cats:cats.map(c=>({name:c.n,folder:c.f,music:c.m||"",musicVol:clampVolume(c.mv,25),files:[],loaded:false,error:false})),
-    active:cats.length===1?0:"all",selOnly:false,shown:0,list:[],lbIdx:0};
+    active:cats.length===1?0:"all",selOnly:false,selFilter:"all",shown:0,list:[],lbIdx:0};
   const firstTheme=themeKey(cats.length?cats[0].n:"Wedding");
   document.body.dataset.theme=firstTheme;
   $("#app").innerHTML=
@@ -919,18 +1019,21 @@ function renderCustomerGallery(p){
   '<div class="stats"><span>Kul photos <b id="stTotal">…</b></span><span>Select hui <b id="stSel">0</b>'+(lim?' / '+lim:"")+'</span></div>'+
   '<div id="expChip"></div>'+
   '<div class="howto">Jo photo pasand aaye, us par <b>dil wala button</b> dabao</div></header>'+
+  '<div class="prog-wrap"><div class="prog-in"><span class="prog-text" id="progText">0 selected</span>'+
+  '<div class="prog-track"><div class="prog-fill green" id="progFill"></div></div></div></div>'+
   '<nav class="cats" id="catTabs"></nav>'+
   '<div id="gridBox"><div class="msg"><div class="spin"></div>Photos aa rahi hain, thoda intezaar karo…</div></div>'+
   '<footer class="site-foot">'+logoImg("")+'<div class="fn">'+esc(studio)+'</div><div>Aapki yaadein, hamari zimmedari</div></footer>'+
   '<div class="bar"><div class="bar-in"><span class="cnt" id="barCnt">0 photo select hui</span>'+
-  '<button class="btn btn-ghost" id="btnSelOnly">Selected Dekho</button>'+
+  '<button class="btn btn-ghost" id="btnSelOnly">★ My Selected Album</button>'+
   '<button class="btn btn-ghost" id="btnCopyList">List Copy Karo</button>'+
   '<button class="btn btn-wa" id="btnSend">Review / Submit Karo</button></div></div>'+
   '<div class="review" id="review"><div class="review-in" id="reviewIn"></div></div>'+
   '<div class="lb" id="lb"><button class="lb-close" id="lbClose" aria-label="Band karo">✕</button>'+
   '<button class="lb-nav lb-prev" id="lbPrev" aria-label="Pichli photo">‹</button>'+
   '<div><div class="lb-frame" id="lbFrame"></div><div class="lb-count" id="lbCount" style="text-align:center"></div>'+
-  '<div class="lb-btns"><button class="btn btn-gold" id="lbSel"></button></div></div>'+
+  '<div class="lb-btns"><button class="btn btn-gold" id="lbSel"></button>'+
+  '<button class="btn btn-ghost" id="lbCover" style="color:#ffe9bd">★ Album Cover Banao</button></div></div>'+
   '<button class="lb-nav lb-next" id="lbNext" aria-label="Agli photo">›</button></div>';
   Sound.paint();
   const exp=p.get("exp");
@@ -942,7 +1045,7 @@ function renderCustomerGallery(p){
   $("#soundBtn").onclick=e=>{e.stopPropagation();Sound.toggle()};
   $("#volSlider").oninput=e=>{e.stopPropagation();Sound.setCustVol(e.target.value)};
   $("#volSlider").onclick=e=>e.stopPropagation();
-  function musicForActive(){const c=state.active==="all"?state.cats[0]:state.cats[state.active];
+  function musicForActive(){const c=(state.active==="all"||state.active==="selected")?state.cats[0]:state.cats[state.active];
     Sound.setDesired(c?c.music:"",c?c.musicVol:25)}
   musicForActive();
   document.addEventListener("pointerdown",function once(){document.removeEventListener("pointerdown",once);
@@ -950,45 +1053,105 @@ function renderCustomerGallery(p){
   document.addEventListener("contextmenu",e=>{if(e.target.closest(".tile,.lb-frame"))e.preventDefault()});
 
   function saveSel(){localStorage.setItem(selKey,JSON.stringify([...selected]))}
+  function saveCover(){if(cover)localStorage.setItem(coverKey,JSON.stringify(cover));else localStorage.removeItem(coverKey)}
+  function isCover(f){return !!(cover&&cover.ci===f.ci&&cover.id===f.id)}
+  function coverFile(){if(!cover)return null;const c=state.cats[cover.ci];if(!c)return null;
+    const f=c.files.find(x=>x.id===cover.id);
+    if(!f||!selected.has(cover.ci+":"+cover.id))return null;
+    return Object.assign({},f,{ci:cover.ci,cat:c.name})}
+  function coverInfo(){const f=coverFile();return f?{name:f.name,id:f.id,category:f.cat}:null}
+  function setCover(f){const key=f.ci+":"+f.id;
+    if(isCover(f)){cover=null;saveCover();toast("Album cover hata diya")}
+    else{if(!selected.has(key)){
+        if(lim&&selected.size>=lim){toast("Sirf "+lim+" photo select kar sakte ho. Pehle koi ek hatao.");return}
+        selected.add(key);saveSel()}
+      cover={ci:f.ci,id:f.id};saveCover();toast("★ Ye photo Album Cover ban gayi")}
+    paintHead();paintTabs();paintLbBtn();
+    if(state.active==="selected")renderGrid();
+    else $$(".tile").forEach(t=>{const on=cover&&(t.dataset.key===cover.ci+":"+cover.id);
+      t.classList.toggle("is-cover",!!on);
+      const b=t.querySelector(".cover-badge");if(b)b.remove();
+      if(on){const sp=document.createElement("span");sp.className="cover-badge";sp.textContent="★ Album Cover";
+        t.querySelector(".ph").appendChild(sp)}
+      const cb=t.querySelector(".cover-btn");if(cb)cb.classList.toggle("on",!!on)})}
   function allFiles(){return state.cats.flatMap((c,ci)=>c.files.map(f=>Object.assign({},f,{ci:ci,cat:c.name})))}
-  function curList(){let l=state.active==="all"?allFiles():(state.cats[state.active]?state.cats[state.active].files.map(f=>Object.assign({},f,{ci:state.active,cat:state.cats[state.active].name})):[]);
+  function curList(){let l;
+    if(state.active==="selected"){l=allFiles().filter(f=>selected.has(f.ci+":"+f.id));
+      if(state.selFilter!=="all")l=l.filter(f=>f.ci===state.selFilter);return l}
+    l=state.active==="all"?allFiles():(state.cats[state.active]?state.cats[state.active].files.map(f=>Object.assign({},f,{ci:state.active,cat:state.cats[state.active].name})):[]);
     if(state.selOnly)l=l.filter(f=>selected.has(f.ci+":"+f.id));return l}
-  function paintHead(){const act=state.active==="all"?null:state.cats[state.active];
-    const theme=themeKey(act?act.name:(cats[0]&&cats[0].n));
-    document.body.dataset.theme=theme;$("#toran").innerHTML=toranSVG(theme);
-    $("#fnLabel").textContent=act?(FN_LABEL[theme]||act.name):"Wedding Gallery";
-    $("#custTitle").textContent=act?act.name:"Saari Photos";
+  function paintProgress(){const pi=progressInfo(selected.size,lim);
+    const t=$("#progText"),fl=$("#progFill");
+    if(t)t.textContent=pi.text;
+    if(fl){fl.style.width=pi.pct+"%";fl.className="prog-fill "+pi.cls}
+    const t2=$("#selProgText"),f2=$("#selProgFill");
+    if(t2)t2.textContent=pi.text;
+    if(f2){f2.style.width=pi.pct+"%";f2.className="prog-fill "+pi.cls}}
+  function paintHead(){const isSel=state.active==="selected";
+    const act=(state.active==="all"||isSel)?null:state.cats[state.active];
+    const theme=isSel?"selected":themeKey(act?act.name:(cats[0]&&cats[0].n));
+    document.body.dataset.theme=theme;$("#toran").innerHTML=toranSVG(isSel?"wedding":theme);
+    $("#fnLabel").textContent=isSel?"My Selected Album":(act?(FN_LABEL[theme]||act.name):"Wedding Gallery");
+    $("#custTitle").textContent=isSel?"My Selected Album":(act?act.name:"Saari Photos");
+    paintProgress();
     $("#stTotal").textContent=allFiles().length||"…";
     $("#stSel").textContent=selected.size;
     $("#barCnt").textContent=selected.size+" photo select hui"+(lim?" / "+lim:"")}
   function paintTabs(){const box=$("#catTabs");box.innerHTML="";
-    const mk=(label,count,cover,val)=>{const b=document.createElement("button");
-      b.className="cat-card"+(val==="all"?" all-card":"")+(state.active===val?" on":"");
-      b.innerHTML=(cover?'<img src="'+thumb(cover,600)+'" alt="" loading="lazy">':'<img alt="">')+
+    const mk=(label,count,cov,val,extra)=>{const b=document.createElement("button");
+      b.className="cat-card"+(val==="all"?" all-card":"")+(extra?" "+extra:"")+(state.active===val?" on":"");
+      b.innerHTML=(cov?'<img src="'+thumb(cov,600)+'" alt="" loading="lazy">':'<img alt="">')+
         '<div class="cn">'+esc(label)+'</div><div class="cc">'+count+' photos</div>';
-      b.onclick=()=>{state.active=val;state.selOnly=false;musicForActive();$("#btnSelOnly").textContent="Selected Dekho";paintHead();paintTabs();renderGrid()};
+      b.onclick=()=>{state.active=val;state.selOnly=false;musicForActive();
+        $("#btnSelOnly").textContent=val==="selected"?"Saari Photos Dekho":"★ My Selected Album";
+        paintHead();paintTabs();renderGrid()};
       box.appendChild(b)};
     if(state.cats.length>1)mk("All — Saari Photos",allFiles().length,(allFiles()[0]||{}).id,"all");
-    state.cats.forEach((c,i)=>mk(c.name,c.loaded?c.files.length:"…",(c.files[0]||{}).id,i))}
+    state.cats.forEach((c,i)=>mk(c.name,c.loaded?c.files.length:"…",(c.files[0]||{}).id,i));
+    const cf=coverFile();
+    const firstSel=allFiles().find(f=>selected.has(f.ci+":"+f.id));
+    mk("★ My Selected Album",selected.size,(cf||firstSel||{}).id,"selected","sel-card")}
   const reveal=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");reveal.unobserve(e.target)}}),{rootMargin:"120px"});
   function tile(f,idx){const key=f.ci+":"+f.id;const d=document.createElement("div");
-    d.className="tile"+(selected.has(key)?" sel":"");d.dataset.key=key;
+    d.className="tile"+(selected.has(key)?" sel":"")+(isCover(f)?" is-cover":"");d.dataset.key=key;
     const wm=wk?'<div class="wm">'+("<span>"+esc(wmText)+"</span>").repeat(6)+"</div>":"";
     d.innerHTML='<div class="ph"><img src="'+thumb(f.id,700)+'" alt="'+esc(f.cat)+' photo" loading="lazy" decoding="async" draggable="false">'+
       wm+(f.video?'<div class="play"><span><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></div>':"")+
       '<div class="shield"></div><span class="badge">✓ Select ho gayi</span>'+
+      (isCover(f)?'<span class="cover-badge">★ Album Cover</span>':"")+
+      (selected.has(key)?'<button class="cover-btn'+(isCover(f)?" on":"")+'" aria-label="Album cover banao" title="Album Cover">★</button>':"")+
       (state.active==="all"||state.selOnly?'<span class="catlab">'+esc(f.cat)+"</span>":"")+
       '<button class="heart" aria-label="Photo select karo">'+HEART+"</button></div>";
     d.querySelector(".shield").onclick=()=>openLb(idx);
     d.querySelector(".heart").onclick=e=>{e.stopPropagation();toggleSel(f,e.currentTarget)};
+    const cb=d.querySelector(".cover-btn");
+    if(cb)cb.onclick=e=>{e.stopPropagation();setCover(f)};
     reveal.observe(d);return d}
+  function selectedHeadHtml(){const cf=coverFile();const pi=progressInfo(selected.size,lim);
+    let h='<div class="sel-head">';
+    if(cf)h+='<div class="cover-hero"><img src="'+thumb(cf.id,1000)+'" alt="Album cover photo" draggable="false">'+
+      '<div class="ch-label">★ Album Cover</div><div style="color:#8a6558;font-size:.92rem">'+esc(cf.cat)+'</div></div>';
+    else if(selected.size)h+='<p style="color:var(--muted);margin-bottom:6px">Album cover chunne ke liye kisi select hui photo par <b>★</b> dabao.</p>';
+    h+='<div class="sel-prog"><div class="prog-in"><span class="prog-text" id="selProgText">'+esc(pi.text)+'</span>'+
+      '<div class="prog-track"><div class="prog-fill '+pi.cls+'" id="selProgFill" style="width:'+pi.pct+'%"></div></div></div></div>';
+    h+='<div class="sel-chips"><button class="sel-chip'+(state.selFilter==="all"?" on":"")+'" data-sf="all">All Selected ('+selected.size+')</button>';
+    state.cats.forEach((c,ci)=>{const n=c.files.filter(f=>selected.has(ci+":"+f.id)).length;
+      h+='<button class="sel-chip'+(state.selFilter===ci?" on":"")+'" data-sf="'+ci+'">'+esc(c.name)+' ('+n+')</button>'});
+    return h+"</div></div>"}
+  function wireSelChips(){$$(".sel-chip").forEach(b=>b.onclick=()=>{
+    state.selFilter=b.dataset.sf==="all"?"all":parseInt(b.dataset.sf);renderGrid()})}
   function renderGrid(){state.list=curList();state.shown=0;
     const box=$("#gridBox");
     const loading=state.cats.some(c=>!c.loaded);
-    if(!state.list.length){box.innerHTML='<div class="msg">'+(loading?'<div class="spin"></div>Photos aa rahi hain, thoda intezaar karo…':
+    const isSel=state.active==="selected";
+    if(!state.list.length){box.innerHTML=(isSel?selectedHeadHtml():"")+'<div class="msg">'+(loading?'<div class="spin"></div>Photos aa rahi hain, thoda intezaar karo…':
+      isSel?(selected.size?"Is function me abhi koi photo select nahi hui hai.":
+        "Abhi koi photo select nahi hui hai. Gallery me dil wala button dabakar apni pasand ki photos chuno, wo yahan dikhengi."):
       state.selOnly?"Abhi koi photo select nahi hui hai. Dil wala button dabakar photo chuno.":
-      "Photos load nahi ho rahi, photographer se naya link mango.")+"</div>";paintHead();return}
-    box.innerHTML='<div class="grid" id="grid"></div><div id="sentinel" style="height:2px"></div>';
+      "Photos load nahi ho rahi, photographer se naya link mango.")+"</div>";
+      wireSelChips();paintHead();return}
+    box.innerHTML=(isSel?selectedHeadHtml():"")+'<div class="grid" id="grid"></div><div id="sentinel" style="height:2px"></div>';
+    wireSelChips();
     more();
     const sen=$("#sentinel");
     const io=new IntersectionObserver(es=>{if(es[0].isIntersecting)more()},{rootMargin:"600px"});
@@ -999,13 +1162,23 @@ function renderCustomerGallery(p){
     for(let i=state.shown;i<end;i++)frag.appendChild(tile(state.list[i],i));
     g.appendChild(frag);state.shown=end}
   function toggleSel(f,btn){const key=f.ci+":"+f.id;
-    if(selected.has(key))selected.delete(key);
+    if(selected.has(key)){selected.delete(key);
+      if(isCover(f)){cover=null;saveCover()}}
     else{if(lim&&selected.size>=lim){toast("Sirf "+lim+" photo select kar sakte ho. Pehle koi ek hatao.");return}
       selected.add(key);if(btn){btn.classList.remove("pop");void btn.offsetWidth;btn.classList.add("pop")}}
     saveSel();
-    $$(".tile").forEach(t=>{if(t.dataset.key===key)t.classList.toggle("sel",selected.has(key))});
-    paintHead();paintLbBtn();
-    if(state.selOnly&&!selected.has(key))renderGrid()}
+    paintHead();paintTabs();paintLbBtn();
+    if(state.active==="selected"||(state.selOnly&&!selected.has(key)))renderGrid();
+    else $$(".tile").forEach(t=>{if(t.dataset.key===key){
+      t.classList.toggle("sel",selected.has(key));
+      if(!selected.has(key)){t.classList.remove("is-cover");
+        const b=t.querySelector(".cover-badge");if(b)b.remove();
+        const cb=t.querySelector(".cover-btn");if(cb)cb.remove()}
+      else if(!t.querySelector(".cover-btn")){
+        const cb=document.createElement("button");cb.className="cover-btn";
+        cb.setAttribute("aria-label","Album cover banao");cb.title="Album Cover";cb.textContent="★";
+        cb.onclick=e=>{e.stopPropagation();setCover(f)};
+        t.querySelector(".ph").appendChild(cb)}}})}
   /* lightbox */
   function openLb(idx){state.lbIdx=idx;$("#lb").classList.add("open");document.body.style.overflow="hidden";paintLb()}
   function closeLb(){$("#lb").classList.remove("open");document.body.style.overflow="";
@@ -1021,11 +1194,16 @@ function renderCustomerGallery(p){
   function paintLbBtn(){const f=state.list[state.lbIdx],b=$("#lbSel");if(!f||!b)return;
     const on=selected.has(f.ci+":"+f.id);
     b.textContent=on?"Selection Hatao":"Ye Photo Select Karo";
-    b.style.background=on?"#a33b3b":""}
+    b.style.background=on?"#a33b3b":"";
+    const cb=$("#lbCover");
+    if(cb){const isc=isCover(f);
+      cb.textContent=isc?"★ Album Cover Hai — Hatao":"★ Album Cover Banao";
+      cb.style.background=isc?"#d9a93f":"";cb.style.color=isc?"#2a0e13":"#ffe9bd"}}
   $("#lbClose").onclick=closeLb;
   $("#lbPrev").onclick=()=>{state.lbIdx=(state.lbIdx-1+state.list.length)%state.list.length;paintLb()};
   $("#lbNext").onclick=()=>{state.lbIdx=(state.lbIdx+1)%state.list.length;paintLb()};
   $("#lbSel").onclick=()=>{const f=state.list[state.lbIdx];if(f)toggleSel(f,null)};
+  $("#lbCover").onclick=()=>{const f=state.list[state.lbIdx];if(f)setCover(f)};
   $("#lb").addEventListener("click",e=>{if(e.target.id==="lb")closeLb()});
   document.addEventListener("keydown",e=>{if(!$("#lb").classList.contains("open"))return;
     if(e.key==="Escape")closeLb();if(e.key==="ArrowLeft")$("#lbPrev").click();if(e.key==="ArrowRight")$("#lbNext").click()});
@@ -1038,13 +1216,14 @@ function renderCustomerGallery(p){
       return{name:c.name,folder:c.folder,count:sel.length,files:sel.map(f=>f.name),
         items:sel.map(f=>({name:f.name,id:f.id})),thumbs:sel.map(f=>f.id)}})
       .filter(g=>g.count>0)}
-  function selectionText(note){return englishSelectionText(customer,studio,groupedSelection(),note||"")}
+  function selectionText(note){return englishSelectionText(customer,studio,groupedSelection(),note||"",coverInfo())}
   function openReview(){const groups=groupedSelection();
     const total=groups.reduce((a,g)=>a+g.count,0);
     if(!total){toast("Pehle kuch photos select karo, dil wala button dabao");return}
     const box=$("#reviewIn");
     box.innerHTML='<h2>Selection Review Karo</h2>'+
     '<p style="color:var(--muted);margin:8px 0 4px">'+esc(customer)+' — kul <b>'+total+' photos</b> select hui hain'+(lim?" (limit "+lim+")":"")+'. Sab sahi hai to neeche Submit kar do.</p>'+
+    (coverInfo()?'<p style="margin:6px 0"><span class="tag cover-tag">★ Album Cover select ho gaya hai</span></p>':"")+
     groups.map(g=>'<div class="rev-group"><b style="color:var(--deep);font-size:1.1rem">'+esc(g.name)+' — '+g.count+' photos</b>'+
       '<div class="rev-thumbs">'+g.thumbs.map(id=>'<img src="'+thumb(id,300)+'" alt="" loading="lazy">').join("")+"</div></div>").join("")+
     '<div class="field" style="margin-top:18px"><label class="f">Tumhara Naam</label><input type="text" id="revName" value="'+esc(customer)+'"></div>'+
@@ -1062,21 +1241,21 @@ function renderCustomerGallery(p){
     const note=$("#revNote").value.trim();
     const name=$("#revName").value.trim()||customer;
     const payload=buildSubmission({gallery:customer,customer:name,studio:studio,note:note,
-      code:p.get("code")||"",catsConfig:cats,groups:groups});
+      code:p.get("code")||"",catsConfig:cats,groups:groups,cover:coverInfo()});
     const s=selectionText(note);
     fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})
     .then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error("bad");return true})
     .catch(()=>false)
     .then(confirmed=>{
-      if(!confirmed){showDone(false,waUrl(wa,s.txt),groups,s);return}
+      if(!confirmed){showDone(false,waUrl(wa,s.txt),groups,s,payload);return}
       localStorage.setItem(submittedKey(p),"1");
       const code=p.get("code");
-      const done=()=>showDone(true,waUrl(wa,s.txt),groups,s);
+      const done=()=>showDone(true,waUrl(wa,s.txt),groups,s,payload);
       if(code){fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
         body:JSON.stringify({action:"closeGallery",code:code,customer:customer})})
         .then(r=>r.json()).catch(()=>null).then(done)}
       else done()})}
-  function showDone(confirmed,waLink,groups,s){
+  function showDone(confirmed,waLink,groups,s,payload){
     $("#reviewIn").innerHTML='<div class="done-card">'+logoImg("logo-done")+
     '<div class="done-check">✓</div>'+
     '<h2>Your Selection Has Been Sent</h2>'+
@@ -1088,19 +1267,35 @@ function renderCustomerGallery(p){
     (confirmed
       ?'<p style="color:var(--muted);font-size:.94rem;margin-bottom:18px">This gallery link is now closed. If you want to change anything, please call or WhatsApp the photographer — they will reopen it for you.</p>'
       :'<div class="err" style="display:block;text-align:left;margin-bottom:18px">We could not save your selection online right now, so please <b>share it on WhatsApp</b> — that is how it will reach the photographer.</div>')+
-    '<a class="btn btn-wa btn-wa-big" target="_blank" rel="noopener" href="'+esc(waLink)+'">Share on WhatsApp</a>'+
+    '<button class="btn btn-wa btn-wa-big" id="doneShare">Share on WhatsApp</button>'+
     '<div class="btn-row" style="margin-top:12px"><button class="btn btn-ghost" id="doneCopy">Copy List</button>'+
     (confirmed?"":'<button class="btn btn-gold" id="doneRetry">Try Submit Again</button>')+'</div>'+
     '<p class="serif" style="color:var(--deep);font-size:1.3rem;font-weight:700;margin-top:20px">— '+esc(studio)+'</p></div>';
     $("#review").scrollTop=0;
     $("#doneCopy").onclick=()=>copyText(s.txt,"Selection list copy ho gayi");
+    $("#doneShare").onclick=async()=>{
+      const txtContent=payload?submissionTxt(payload):s.txt;
+      const fileName=(customer||"Customer")+" - Photo Selection.txt";
+      try{
+        const file=new File([txtContent],fileName,{type:"text/plain"});
+        if(navigator.canShare&&navigator.canShare({files:[file]})){
+          await navigator.share({files:[file],title:"Photo Selection",
+            text:"I have selected my photos. Here is my selection record file."});
+          return}
+      }catch(e){if(e&&e.name==="AbortError")return}
+      window.open(waLink,"_blank")};
     const retry=$("#doneRetry");if(retry)retry.onclick=openReview}
   $("#btnSend").onclick=openReview;
   $("#btnCopyList").onclick=()=>{const s=selectionText();
     if(!s.total){toast("Pehle kuch photos select karo");return}
     copyText(s.txt,"Selection list copy ho gayi")};
-  $("#btnSelOnly").onclick=e=>{state.selOnly=!state.selOnly;
-    e.currentTarget.textContent=state.selOnly?"Saari Dikhao":"Selected Dekho";renderGrid()};
+  $("#btnSelOnly").onclick=e=>{
+    if(state.active==="selected"){state.active=state.cats.length>1?"all":0;
+      e.currentTarget.textContent="★ My Selected Album"}
+    else{state.active="selected";state.selFilter="all";
+      e.currentTarget.textContent="Saari Photos Dekho"}
+    state.selOnly=false;musicForActive();paintHead();paintTabs();renderGrid();
+    window.scrollTo({top:0,behavior:"smooth"})};
   /* load categories */
   paintHead();paintTabs();
   if(!cats.length){$("#gridBox").innerHTML='<div class="msg">Gallery link sahi nahi hai, photographer se naya link mango.</div>';return}
