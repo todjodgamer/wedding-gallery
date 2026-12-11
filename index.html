@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -233,9 +233,9 @@ const PRESETS=["Haldi","Mehndi","Baraat","Sangeet","Pre-Wedding","Wedding","Rece
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200)}
-function copyText(txt,ok){const done=()=>toast(ok||"Link copy ho gayi");
+function copyText(txt,ok){const done=()=>toast(ok||"Link copied");
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(()=>fallback())}else fallback();
-  function fallback(){const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("Copy nahi hua, link par long-press karke copy karo")}ta.remove()}}
+  function fallback(){const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("Copy failed. Please long-press the link to copy it.")}ta.remove()}}
 function folderIdFrom(v){v=String(v||"").trim();if(!v)return "";
   let m=v.match(/folders\/([A-Za-z0-9_-]{10,})/)||v.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
   if(m)return m[1]; if(/^[A-Za-z0-9_-]{10,}$/.test(v))return v; return ""}
@@ -272,16 +272,16 @@ function expiryFromPreset(preset,customNum,customUnit,now){
 function isExpired(exp,now){if(!exp)return false;const t=new Date(exp).getTime();
   return isNaN(t)?false:(now||Date.now())>=t}
 function remainingText(exp,now){if(!exp)return "";
-  let ms=new Date(exp).getTime()-(now||Date.now());if(ms<=0)return "Samay khatam ho gaya hai";
+  let ms=new Date(exp).getTime()-(now||Date.now());if(ms<=0)return "Time has expired";
   const mins=Math.ceil(ms/60000);
-  if(mins<60)return "⏳ "+mins+" minute bache hain";
+  if(mins<60)return "⏳ "+mins+(mins===1?" minute left":" minutes left");
   const hrs=Math.floor(ms/3600000);
-  if(hrs<48)return "⏳ "+hrs+" ghante bache hain";
+  if(hrs<48)return "⏳ "+hrs+(hrs===1?" hour left":" hours left");
   const days=Math.floor(hrs/24),rh=hrs%24;
-  return "⏳ "+days+" din"+(rh?" "+rh+" ghante":"")+" bache hain"}
+  return "⏳ "+days+(days===1?" day":" days")+(rh?" "+rh+(rh===1?" hour":" hours"):"")+" left"}
 function fmtExpiry(exp){return new Date(exp).toLocaleString("en-IN",
   {day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})}
-function validityText(exp){return exp?"Link "+fmtExpiry(exp)+" tak chalega":"Hamesha live rahega"}
+function validityText(exp){return exp?"Link is valid until "+fmtExpiry(exp):"Link stays live forever"}
 function renewExpiry(current,addMs,now){now=now||Date.now();
   const cur=current?new Date(current).getTime():0;
   return new Date(Math.max(now,isNaN(cur)?now:cur)+addMs).toISOString()}
@@ -304,7 +304,7 @@ function progressInfo(count,lim){count=count||0;lim=lim||0;
   return{text:count+" of "+lim+" selected",pct:pct,cls:cls}}
 function coverLabel(cover){return cover&&cover.name?("Album Cover: "+cover.name+(cover.category?" ("+cover.category+")":"")):""}
 function englishSelectionText(customer,studio,groups,note,cover){
-  const lines=["Namaste,","I have selected my photos. Here is my selection record:",""];
+  const lines=["Hello,","I have selected my photos. Here is my selection record:",""];
   let total=0;
   (groups||[]).forEach(g=>{const files=(g.items?g.items.map(f=>f.name):g.files)||[];
     if(!files.length)return;total+=files.length;
@@ -340,18 +340,18 @@ function configToParams(cfg,code){const q=new URLSearchParams();
   if(cfg.wm&&cfg.wmText)q.set("wt",cfg.wmText);
   if(cfg.pinHash)q.set("ph",cfg.pinHash);
   if(cfg.expiresAt)q.set("exp",cfg.expiresAt);return q}
-function waShareText(customer,link,pin,expiresAt){return "Namaste "+customer+" ji, Jeetu Photo Studio ki taraf se aapki wedding photos ki gallery taiyaar hai. Is link ko khol kar apni pasand ki photos select kar dijiye:\n"+link+(pin?"\n\nGallery PIN: "+pin:"")+(expiresAt?"\n\nYe link "+fmtExpiry(expiresAt)+" tak chalega, please samay par photo select kar lein.":"")+"\n\n— Jeetu Photo Studio"}
+function waShareText(customer,link,pin,expiresAt){return "Hello "+customer+", your wedding photo gallery from Jeetu Photo Studio is ready. Please open this link and select your favourite photos:\n"+link+(pin?"\n\nGallery PIN: "+pin:"")+(expiresAt?"\n\nThis link is valid until "+fmtExpiry(expiresAt)+". Please select your photos in time.":"")+"\n\n— Jeetu Photo Studio"}
 function submissionTxt(sub){const lines=[];
   lines.push("Photo Selection — "+galleryNameOf(sub)+" gallery");
   if(sub.cover&&sub.cover.name)lines.push(coverLabel(sub.cover));
   if(sub.customer&&normName(sub.customer)!==normName(galleryNameOf(sub)))lines.push("Customer: "+sub.customer);
   lines.push("Studio: "+(sub.studio||STUDIO_DEFAULT));
   lines.push("Date: "+new Date(sub.submittedAt||sub.date||Date.now()).toLocaleString("en-IN"));
-  if(sub.note)lines.push("Customer ka note: "+sub.note);
+  if(sub.note)lines.push("Customer note: "+sub.note);
   lines.push("");
   (sub.categories||[]).forEach(c=>{lines.push(c.name+" ("+(c.count!=null?c.count:(c.files||[]).length)+" photos):");
     (c.files||[]).forEach((f,i)=>lines.push((i+1)+". "+f));lines.push("")});
-  lines.push("Kul select hui: "+(sub.total!=null?sub.total:(sub.categories||[]).reduce((a,c)=>a+(c.files||[]).length,0))+" photos");
+  lines.push("Total selected: "+(sub.total!=null?sub.total:(sub.categories||[]).reduce((a,c)=>a+(c.files||[]).length,0))+" photos");
   return lines.join("\n")}
 function normName(x){return String(x||"").trim().toLowerCase()}
 function galleryNameOf(sub){return String((sub&&(sub.gallery||sub.customer))||"Customer").trim()||"Customer"}
@@ -382,12 +382,12 @@ function codeGs(adminKey){return [
 "function doGet(e) {",
 "  var p = (e && e.parameter) || {};",
 "  if (p.action === 'submissions') {",
-"    if (p.key !== ADMIN_KEY) return out_(p.callback, {ok:false, error:'Galat key'});",
+"    if (p.key !== ADMIN_KEY) return out_(p.callback, {ok:false, error:'Invalid key'});",
 "    return out_(p.callback, {ok:true, submissions: listSubmissions_()});",
 "  }",
 "  if (p.action === 'gallery') return out_(p.callback, getGallery_(p.code));",
 "  if (p.folderId) return out_(p.callback, listFolder_(p.folderId));",
-"  return ContentService.createTextOutput('Gallery link sahi nahi hai');",
+"  return ContentService.createTextOutput('Invalid gallery link');",
 "}",
 "",
 "function doPost(e) {",
@@ -397,7 +397,7 @@ function codeGs(adminKey){return [
 "    if (sub && sub.action === 'updateGallery') return updateGallery_(sub);",
 "    if (sub && sub.action === 'closeGallery') return closeGallery_(sub);",
 "    if (sub && sub.action === 'copySelected') return copySelected_(sub);",
-"    if (!sub || !Array.isArray(sub.categories)) throw new Error('Galat data');",
+"    if (!sub || !Array.isArray(sub.categories)) throw new Error('Invalid data');",
 "    sub.id = String(Date.now());",
 "    if (!sub.submittedAt) sub.submittedAt = new Date().toISOString();",
 "    sub.date = sub.submittedAt;",
@@ -455,10 +455,10 @@ function codeGs(adminKey){return [
 "}",
 "",
 "function saveGallery_(body) {",
-"  if (!body || body.key !== ADMIN_KEY) return jsonOut_({ok:false, error:'Galat key'});",
+"  if (!body || body.key !== ADMIN_KEY) return jsonOut_({ok:false, error:'Invalid key'});",
 "  var code = String(body.code || '');",
-"  if (!/^[a-z0-9]{4,12}$/.test(code)) return jsonOut_({ok:false, error:'Galat code'});",
-"  if (!body.config || !Array.isArray(body.config.cats) || !body.config.cats.length) return jsonOut_({ok:false, error:'Galat gallery data'});",
+"  if (!/^[a-z0-9]{4,12}$/.test(code)) return jsonOut_({ok:false, error:'Invalid code'});",
+"  if (!body.config || !Array.isArray(body.config.cats) || !body.config.cats.length) return jsonOut_({ok:false, error:'Invalid gallery data'});",
 "  var folder = galFolder_();",
 "  var name = code + '.json';",
 "  var it = folder.getFilesByName(name);",
@@ -468,16 +468,16 @@ function codeGs(adminKey){return [
 "}",
 "",
 "function updateGallery_(body) {",
-"  if (!body || body.key !== ADMIN_KEY) return jsonOut_({ok:false, error:'Galat key'});",
+"  if (!body || body.key !== ADMIN_KEY) return jsonOut_({ok:false, error:'Invalid key'});",
 "  var code = String(body.code || '');",
-"  if (!/^[a-z0-9]{4,12}$/.test(code)) return jsonOut_({ok:false, error:'Galat code'});",
+"  if (!/^[a-z0-9]{4,12}$/.test(code)) return jsonOut_({ok:false, error:'Invalid code'});",
 "  var folder = galFolder_();",
 "  var it = folder.getFilesByName(code + '.json');",
-"  if (!it.hasNext()) return jsonOut_({ok:false, error:'Gallery nahi mili'});",
+"  if (!it.hasNext()) return jsonOut_({ok:false, error:'Gallery not found'});",
 "  var file = it.next();",
 "  var config;",
 "  try { config = JSON.parse(file.getBlob().getDataAsString()); }",
-"  catch (err) { return jsonOut_({ok:false, error:'Gallery data kharab hai'}); }",
+"  catch (err) { return jsonOut_({ok:false, error:'Gallery data is damaged'}); }",
 "  if (body.config && Array.isArray(body.config.cats) && body.config.cats.length) config = body.config;",
 "  if ('expiresAt' in body) config.expiresAt = body.expiresAt || null;",
 "  if ('closed' in body) { config.closed = !!body.closed; if (!config.closed) delete config.submittedAt; }",
@@ -487,17 +487,17 @@ function codeGs(adminKey){return [
 "",
 "function closeGallery_(body) {",
 "  var code = String((body && body.code) || '');",
-"  if (!/^[a-z0-9]{4,12}$/.test(code)) return jsonOut_({ok:false, error:'Galat code'});",
+"  if (!/^[a-z0-9]{4,12}$/.test(code)) return jsonOut_({ok:false, error:'Invalid code'});",
 "  var folder = galFolder_();",
 "  var it = folder.getFilesByName(code + '.json');",
-"  if (!it.hasNext()) return jsonOut_({ok:false, error:'Gallery nahi mili'});",
+"  if (!it.hasNext()) return jsonOut_({ok:false, error:'Gallery not found'});",
 "  var file = it.next();",
 "  var config;",
 "  try { config = JSON.parse(file.getBlob().getDataAsString()); }",
-"  catch (err) { return jsonOut_({ok:false, error:'Gallery data kharab hai'}); }",
+"  catch (err) { return jsonOut_({ok:false, error:'Gallery data is damaged'}); }",
 "  var want = String(config.customer || '').trim().toLowerCase();",
 "  var got = String((body && body.customer) || '').trim().toLowerCase();",
-"  if (!want || want !== got) return jsonOut_({ok:false, error:'Customer match nahi hua'});",
+"  if (!want || want !== got) return jsonOut_({ok:false, error:'Customer does not match'});",
 "  config.closed = true;",
 "  config.submittedAt = new Date().toISOString();",
 "  file.setContent(JSON.stringify(config));",
@@ -506,11 +506,11 @@ function codeGs(adminKey){return [
 "",
 "function getGallery_(code) {",
 "  code = String(code || '');",
-"  if (!/^[a-z0-9]{4,12}$/.test(code)) return {ok:false, error:'Gallery nahi mili'};",
+"  if (!/^[a-z0-9]{4,12}$/.test(code)) return {ok:false, error:'Gallery not found'};",
 "  var it = galFolder_().getFilesByName(code + '.json');",
-"  if (!it.hasNext()) return {ok:false, error:'Gallery nahi mili'};",
+"  if (!it.hasNext()) return {ok:false, error:'Gallery not found'};",
 "  try { return {ok:true, config: JSON.parse(it.next().getBlob().getDataAsString())}; }",
-"  catch (err) { return {ok:false, error:'Gallery nahi mili'}; }",
+"  catch (err) { return {ok:false, error:'Gallery not found'}; }",
 "}",
 "",
 "function out_(callback, obj) {",
@@ -539,14 +539,14 @@ function codeGs(adminKey){return [
 "  lines.push('Studio: ' + (sub.studio || 'Jeetu Photo Studio'));",
 "  lines.push('Date: ' + (sub.submittedAt || sub.date || ''));",
 "  if (sub.cover && sub.cover.name) lines.push('Album Cover: ' + sub.cover.name + (sub.cover.category ? ' (' + sub.cover.category + ')' : ''));",
-"  if (sub.note) lines.push('Customer ka note: ' + sub.note);",
+"  if (sub.note) lines.push('Customer note: ' + sub.note);",
 "  lines.push('');",
 "  (sub.categories || []).forEach(function(c) {",
 "    lines.push(c.name + ' (' + (c.count != null ? c.count : (c.files||[]).length) + ' photos):');",
 "    (c.files || []).forEach(function(f, i) { lines.push((i+1) + '. ' + f); });",
 "    lines.push('');",
 "  });",
-"  lines.push('Kul select hui: ' + sub.total + ' photos');",
+"  lines.push('Total selected: ' + sub.total + ' photos');",
 "  return lines.join('\\n');",
 "}",
 "",
@@ -557,10 +557,10 @@ function codeGs(adminKey){return [
 "}",
 "",
 "function copySelected_(body) {",
-"  if (!body || body.key !== ADMIN_KEY) return jsonOut_({ok:false, error:'Galat key'});",
+"  if (!body || body.key !== ADMIN_KEY) return jsonOut_({ok:false, error:'Invalid key'});",
 "  var customer = String(body.customer || body.gallery || 'Customer').replace(/[^A-Za-z0-9 _-]/g,'').trim() || 'Customer';",
 "  var cats = Array.isArray(body.categories) ? body.categories : [];",
-"  if (!cats.length) return jsonOut_({ok:false, error:'Selection data nahi mila'});",
+"  if (!cats.length) return jsonOut_({ok:false, error:'Selection data not found'});",
 "  var selectedClients = getSubFolder_(SEL_FOLDER, null);",
 "  var root = folderIn_(selectedClients, customer + ' - Selected');",
 "  var copied = 0, skipped = 0, failed = 0;",
@@ -591,7 +591,7 @@ function codeGs(adminKey){return [
 "    var folder = DriveApp.getFolderById(folderId);",
 "    var access = folder.getSharingAccess();",
 "    if (access !== DriveApp.Access.ANYONE_WITH_LINK && access !== DriveApp.Access.ANYONE) {",
-"      return {ok:false, error:'Folder ki sharing Anyone with the link karo'};",
+"      return {ok:false, error:'Please set folder sharing to Anyone with the link'};",
 "    }",
 "    var albums = [];",
 "    collect_(folder, folder.getName(), albums);",
@@ -636,81 +636,81 @@ function buildLink(g){if(g.code)return location.origin+location.pathname+"#g="+g
   if(g.expiresAt)q.set("exp",g.expiresAt);
   return location.origin+location.pathname+"#"+q.toString()}
 function catRow(name,link){const d=document.createElement("div");d.className="cat-row";
-  d.innerHTML='<input type="text" class="cat-name" placeholder="Function ka naam" value="'+esc(name||"")+'">'+
-  '<input type="url" class="cat-link" placeholder="Drive folder ki link yahan daalo" value="'+esc(link||"")+'">'+
-  '<button type="button" class="rm" title="Hatao" aria-label="Category hatao">✕</button>'+
-  '<div class="cat-music"><input type="url" class="cat-music-link" placeholder="Background Music Link (optional — Drive audio ya mp3 link)">'+
+  d.innerHTML='<input type="text" class="cat-name" placeholder="Function name" value="'+esc(name||"")+'">'+
+  '<input type="url" class="cat-link" placeholder="Paste the Drive folder link here" value="'+esc(link||"")+'">'+
+  '<button type="button" class="rm" title="Remove" aria-label="Remove category">✕</button>'+
+  '<div class="cat-music"><input type="url" class="cat-music-link" placeholder="Background music link (optional — Drive audio or MP3 link)">'+
   '<label>Volume</label><input type="range" class="cat-music-vol" min="0" max="100" value="25" aria-label="Music volume"><output>25%</output></div>';
   const vol=d.querySelector(".cat-music-vol"),out=d.querySelector("output");
   vol.oninput=()=>out.textContent=vol.value+"%";
-  d.querySelector(".rm").onclick=()=>{if($$("#catRows .cat-row").length>1)d.remove();else toast("Kam se kam ek function chahiye")};
+  d.querySelector(".rm").onclick=()=>{if($$("#catRows .cat-row").length>1)d.remove();else toast("Please add at least one function")};
   return d}
 function renderAdmin(){
   document.body.dataset.theme="wedding"; document.title="Jeetu Photo Studio — Photo Selection Admin";
   const s=settings();
   $("#app").innerHTML=
   '<header class="admin-top"><div class="wrap"><div class="brand-wrap">'+logoImg("logo-admin")+'<div class="brand">Jeetu Photo Studio<small>PHOTO SELECTION ADMIN</small></div></div>'+
-  '<nav class="admin-nav"><button data-v="create" class="on">Gallery Banao</button><button data-v="list">Meri Galleries</button><button data-v="subs">Submissions</button><button data-v="set">Settings</button></nav></div></header>'+
+  '<nav class="admin-nav"><button data-v="create" class="on">Create Gallery</button><button data-v="list">My Galleries</button><button data-v="subs">Submissions</button><button data-v="set">Settings</button></nav></div></header>'+
   '<main class="admin-main wrap">'+
-  '<section id="v-create"><h1>Customer Gallery Banao</h1><p class="lead">Bas customer ka naam likho, har function ke folder ki Drive link daalo, aur gallery bana kar ek hi link customer ko bhej do. Customer ko sirf uski gallery dikhegi.</p>'+
+  '<section id="v-create"><h1>Create Customer Gallery</h1><p class="lead">Enter the customer name, add the Drive folder link for each function, and send one single link to the customer. The customer will see only their gallery.</p>'+
   '<div class="card"><div class="grid2">'+
-  '<div class="field"><label class="f">Customer / Couple ka Naam *</label><input type="text" id="fCustomer" placeholder="e.g. Rahul &amp; Priya"></div>'+
-  '<div class="field"><label class="f">Tumhare Studio ka Naam</label><input type="text" id="fStudio" placeholder="Jeetu Photo Studio" value="'+esc(s.studio)+'"></div></div>'+
-  '<label class="f">Functions — har function ke folder ki link *</label>'+
-  '<p style="color:var(--muted);font-size:.94rem">Drive me har function ka alag folder banao (Haldi, Mehndi, Wedding...). Har folder ki sharing <b>"Anyone with the link"</b> rakho, warna customer ko photos nahi dikhengi.</p>'+
+  '<div class="field"><label class="f">Customer / Couple Name *</label><input type="text" id="fCustomer" placeholder="e.g. Rahul &amp; Priya"></div>'+
+  '<div class="field"><label class="f">Your Studio Name</label><input type="text" id="fStudio" placeholder="Jeetu Photo Studio" value="'+esc(s.studio)+'"></div></div>'+
+  '<label class="f">Functions — Drive folder link for each function *</label>'+
+  '<p style="color:var(--muted);font-size:.94rem">Keep a separate Drive folder for each function (Haldi, Mehndi, Wedding...). Set every folder sharing to <b>"Anyone with the link"</b>, otherwise the customer will not see the photos.</p>'+
   '<div class="chips">'+PRESETS.map(p=>'<button type="button" data-chip="'+p+'">+ '+p+'</button>').join("")+'<button type="button" data-chip="">+ Custom</button></div>'+
   '<div id="catRows"></div>'+
   '<div class="grid2" style="margin-top:14px">'+
-  '<div class="field"><label class="f">Kitni photo select kar sakta hai (optional)</label><input type="number" id="fLim" min="1" placeholder="Khali chhodo = koi limit nahi"></div>'+
-  '<div class="field"><label class="f">Tumhara WhatsApp Number</label><input type="tel" id="fWa" value="'+esc(s.wa)+'" placeholder="9548486659"></div></div>'+
-  '<div class="grid2"><div class="field"><label class="f">Gallery PIN (customer ko link ke saath bhejna hai)</label><input type="text" id="fPin" inputmode="numeric" maxlength="6" value="'+randomPin()+'"></div>'+
-  '<div class="field"><label class="f">&nbsp;</label><button type="button" class="btn btn-ghost" id="btnPinGen" style="width:100%">PIN Banao</button></div></div>'+
-  '<div class="field"><label class="f">Gallery kitne samay tak chalegi</label><select id="fExpiry">'+
+  '<div class="field"><label class="f">How many photos can the customer select? (optional)</label><input type="number" id="fLim" min="1" placeholder="Leave empty for no limit"></div>'+
+  '<div class="field"><label class="f">Your WhatsApp Number</label><input type="tel" id="fWa" value="'+esc(s.wa)+'" placeholder="9548486659"></div></div>'+
+  '<div class="grid2"><div class="field"><label class="f">Gallery PIN (send it with the link to the customer)</label><input type="text" id="fPin" inputmode="numeric" maxlength="6" value="'+randomPin()+'"></div>'+
+  '<div class="field"><label class="f">&nbsp;</label><button type="button" class="btn btn-ghost" id="btnPinGen" style="width:100%">Generate PIN</button></div></div>'+
+  '<div class="field"><label class="f">How long should this gallery stay live?</label><select id="fExpiry">'+
   '<option value="1">1 hour</option><option value="6">6 hours</option><option value="24">24 hours</option>'+
   '<option value="48">48 hours</option><option value="168">7 days</option>'+
   '<option value="240" selected>10 days</option><option value="720">30 days</option>'+
-  '<option value="custom">Custom samay</option><option value="forever">Forever — hamesha live</option></select></div>'+
-  '<div class="grid2 hidden" id="expiryCustom"><div class="field"><label class="f">Kitna samay</label><input type="number" id="fExpiryNum" min="1" placeholder="e.g. 3"></div>'+
+  '<option value="custom">Custom time</option><option value="forever">Forever — always live</option></select></div>'+
+  '<div class="grid2 hidden" id="expiryCustom"><div class="field"><label class="f">Duration</label><input type="number" id="fExpiryNum" min="1" placeholder="e.g. 3"></div>'+
   '<div class="field"><label class="f">Unit</label><select id="fExpiryUnit"><option value="hours">Hours</option><option value="days">Days</option></select></div></div>'+
   '<div class="err" id="fErr"></div>'+
-  '<button class="btn btn-main" id="btnCreate">Gallery Banao</button>'+
-  '<div class="success" id="success"><h2>Gallery ban gayi</h2><p style="color:var(--muted);margin-top:6px">Yehi ek link customer ko bhejo — isse seedha uski gallery khulegi, saare function ek hi link me.</p>'+
+  '<button class="btn btn-main" id="btnCreate">Create Gallery</button>'+
+  '<div class="success" id="success"><h2>Gallery Created</h2><p style="color:var(--muted);margin-top:6px">Send this one link to the customer — it opens their gallery directly, with all functions in a single link.</p>'+
   '<p id="successNote" style="color:var(--deep);font-weight:600;margin-top:6px"></p>'+
   '<p id="successExpiry" style="color:var(--deep);font-weight:700;margin-top:6px"></p>'+
   '<div class="link-box"><input type="text" id="successLink" readonly></div>'+
-  '<div style="text-align:center;color:var(--muted)">Customer ka PIN</div><div class="pin-big" id="successPin"></div>'+
-  '<div class="btn-row"><button class="btn btn-gold" id="btnCopy">Link Copy Karo</button><button class="btn btn-ghost" id="btnCopyPin">PIN Copy Karo</button>'+
-  '<a class="btn btn-wa" id="btnWa" target="_blank" rel="noopener">Link + PIN WhatsApp Bhejo</a>'+
-  '<a class="btn btn-ghost" id="btnPrev" target="_blank" rel="noopener">Khud Dekho</a></div></div>'+
+  '<div style="text-align:center;color:var(--muted)">Customer PIN</div><div class="pin-big" id="successPin"></div>'+
+  '<div class="btn-row"><button class="btn btn-gold" id="btnCopy">Copy Link</button><button class="btn btn-ghost" id="btnCopyPin">Copy PIN</button>'+
+  '<a class="btn btn-wa" id="btnWa" target="_blank" rel="noopener">Send Link + PIN on WhatsApp</a>'+
+  '<a class="btn btn-ghost" id="btnPrev" target="_blank" rel="noopener">Preview</a></div></div>'+
   '</div></section>'+
-  '<section id="v-list" class="hidden"><h1>Meri Galleries</h1><p class="lead">Tumhari banayi hui saari galleries. Kisi ka bhi link dobara copy karke customer ko bhej sakte ho.</p><div id="galList"></div></section>'+
-  '<section id="v-subs" class="hidden"><h1>Submissions</h1><p class="lead">Customer ne jo selection submit ki hai, wo yahan dikhegi — folder-wise photo ke naam ke saath. TXT file download karke album banane me use karo.</p><div id="subList"><div class="msg"><div class="spin"></div>Submissions aa rahi hain…</div></div></section>'+
-  '<section id="v-set" class="hidden"><h1>Settings</h1><p class="lead">Ye cheezein ek baar bhar do, har gallery me apne aap aa jayengi.</p>'+
+  '<section id="v-list" class="hidden"><h1>My Galleries</h1><p class="lead">All the galleries you have created. You can copy any link again and send it to the customer.</p><div id="galList"></div></section>'+
+  '<section id="v-subs" class="hidden"><h1>Submissions</h1><p class="lead">Customer selections submitted from the gallery will appear here, with photo names grouped by folder. Download the TXT file to use it while making the album.</p><div id="subList"><div class="msg"><div class="spin"></div>Loading submissions…</div></div></section>'+
+  '<section id="v-set" class="hidden"><h1>Settings</h1><p class="lead">Fill these in once — they will be applied to every gallery automatically.</p>'+
   '<div class="card"><div class="grid2">'+
-  '<div class="field"><label class="f">Studio ka Naam</label><input type="text" id="sStudio" value="'+esc(s.studio)+'"></div>'+
+  '<div class="field"><label class="f">Studio Name</label><input type="text" id="sStudio" value="'+esc(s.studio)+'"></div>'+
   '<div class="field"><label class="f">WhatsApp Number</label><input type="tel" id="sWa" value="'+esc(s.wa)+'"></div></div>'+
-  '<div class="switch-row"><input type="checkbox" id="sWm" '+(s.wm?"checked":"")+'><label for="sWm">Photos par halka watermark lagao</label></div>'+
-  '<div class="field"><label class="f">Watermark me kya likha ho</label><input type="text" id="sWmText" placeholder="Jeetu Photo Studio" value="'+esc(s.wmText)+'"></div>'+
-  '<button class="btn btn-main" id="btnSaveSet">Save Karo</button>'+
-  '<div class="field" style="margin-top:22px"><label class="f">Tumhari Admin Key (Submissions dekhne ke liye)</label><div class="link-box" style="margin:0"><input type="text" id="sAdminKey" value="'+esc(adminKey())+'"><button type="button" class="btn btn-gold btn-sm" id="btnSaveKey">Key Save Karo</button><button type="button" class="btn btn-ghost btn-sm" id="btnCopyKey">Copy</button></div><p style="color:var(--muted);margin-top:8px;font-size:.92rem">Key badlo to neeche wala Ek Baar Ka Update code bhi nayi key se ban jayega — use Google setup me dobara paste karke naya version deploy karna hoga.</p></div></div>'+
-  '<details class="update" id="updatePanel"><summary>Ek Baar Ka Update</summary>'+
-  '<p style="margin-top:10px;color:var(--muted)">PIN, Submit, Submissions aur chhota (short) gallery link chalane ke liye ye naya code apne Google setup me ek baar daalna hai. Isse video files bhi gallery me aane lagengi.</p>'+
-  '<ol><li>Neeche wala poora code copy karo.</li><li>Apna Google Apps Script project kholo, purana code mita kar ye paste karo.</li><li><b>Deploy → Manage deployments → pencil (edit) → Version: New version → Deploy</b> karo. Link wahi purani rahegi.</li><li>Phir yahan Submissions khol kar dekho — customer ki submit ki hui selection yahan dikhegi.</li></ol>'+
+  '<div class="switch-row"><input type="checkbox" id="sWm" '+(s.wm?"checked":"")+'><label for="sWm">Add a light watermark on photos</label></div>'+
+  '<div class="field"><label class="f">Watermark text</label><input type="text" id="sWmText" placeholder="Jeetu Photo Studio" value="'+esc(s.wmText)+'"></div>'+
+  '<button class="btn btn-main" id="btnSaveSet">Save</button>'+
+  '<div class="field" style="margin-top:22px"><label class="f">Your Admin Key (to view submissions)</label><div class="link-box" style="margin:0"><input type="text" id="sAdminKey" value="'+esc(adminKey())+'"><button type="button" class="btn btn-gold btn-sm" id="btnSaveKey">Save Key</button><button type="button" class="btn btn-ghost btn-sm" id="btnCopyKey">Copy</button></div><p style="color:var(--muted);margin-top:8px;font-size:.92rem">If you change the key, the One-Time Update code below will also be regenerated with the new key — paste it into your Google setup again and deploy a new version.</p></div></div>'+
+  '<details class="update" id="updatePanel"><summary>One-Time Update</summary>'+
+  '<p style="margin-top:10px;color:var(--muted)">To enable PIN, Submit, Submissions and the short gallery link, paste this new code into your Google setup once. Video files will also start appearing in the gallery.</p>'+
+  '<ol><li>Copy the full code below.</li><li>Open your Google Apps Script project, delete the old code and paste this.</li><li><b>Deploy → Manage deployments → pencil (edit) → Version: New version → Deploy</b> The link will stay the same.</li><li>Then open Submissions here to check — the customer selection will appear here.</li></ol>'+
   '<textarea class="code-box" id="codeBox" readonly>'+esc(codeGs(adminKey()))+'</textarea>'+
-  '<div class="btn-row" style="margin-top:12px"><button type="button" class="btn btn-gold" id="btnCopyCode">Code Copy Karo</button></div></details></section>'+
+  '<div class="btn-row" style="margin-top:12px"><button type="button" class="btn btn-gold" id="btnCopyCode">Copy Code</button></div></details></section>'+
   '<footer class="site-foot admin-foot">'+logoImg("")+'<div class="fn">Jeetu Photo Studio</div><div>Photo Selection Admin</div></footer>'+
   '</main>';
   $("#catRows").appendChild(catRow("Wedding",""));
-  $("#btnPinGen").onclick=()=>{$("#fPin").value=randomPin();toast("Naya PIN ban gaya")};
+  $("#btnPinGen").onclick=()=>{$("#fPin").value=randomPin();toast("New PIN generated")};
   $("#fExpiry").onchange=e=>{$("#expiryCustom").classList.toggle("hidden",e.target.value!=="custom")};
-  $("#btnCopyKey").onclick=()=>copyText($("#sAdminKey").value.trim()||adminKey(),"Admin key copy ho gayi");
+  $("#btnCopyKey").onclick=()=>copyText($("#sAdminKey").value.trim()||adminKey(),"Admin key copied");
   $("#btnSaveKey").onclick=()=>{const k=$("#sAdminKey").value.trim();
-    if(!k){toast("Admin key khali nahi ho sakti");return}
+    if(!k){toast("Admin key cannot be empty");return}
     localStorage.setItem("wg_adminkey",k);subsCache=null;subsPromise=null;$("#codeBox").value=codeGs(k);
-    toast("Admin key save ho gayi")};
-  $("#btnCopyCode").onclick=()=>copyText(codeGs(adminKey()),"Code copy ho gaya, ab Google setup me paste karo");
+    toast("Admin key saved")};
+  $("#btnCopyCode").onclick=()=>copyText(codeGs(adminKey()),"Code copied — now paste it into your Google setup");
   $$("[data-chip]").forEach(b=>b.onclick=()=>{const n=b.dataset.chip;
-    if(n&&$$("#catRows .cat-name").some(i=>i.value.trim().toLowerCase()===n.toLowerCase())){toast(n+" pehle se hai");return}
+    if(n&&$$("#catRows .cat-name").some(i=>i.value.trim().toLowerCase()===n.toLowerCase())){toast(n+" is already added");return}
     const r=catRow(n,"");$("#catRows").appendChild(r);r.querySelector(n?".cat-link":".cat-name").focus()});
   $$(".admin-nav button").forEach(b=>b.onclick=()=>{
     $$(".admin-nav button").forEach(x=>x.classList.toggle("on",x===b));
@@ -719,25 +719,25 @@ function renderAdmin(){
   $("#btnSaveSet").onclick=()=>{localStorage.setItem(LS_SET,JSON.stringify({
     studio:$("#sStudio").value.trim(),wa:$("#sWa").value.replace(/\D/g,"").slice(-10),
     wm:$("#sWm").checked,wmText:$("#sWmText").value.trim()}));
-    $("#fStudio").value=$("#sStudio").value.trim();$("#fWa").value=$("#sWa").value.trim();toast("Settings save ho gayi")};
+    $("#fStudio").value=$("#sStudio").value.trim();$("#fWa").value=$("#sWa").value.trim();toast("Settings saved")};
   $("#btnCreate").onclick=()=>{
     const err=$("#fErr");err.style.display="none";
     const customer=$("#fCustomer").value.trim();
     const cats=[];let bad="";
     $$("#catRows .cat-row").forEach(r=>{const n=r.querySelector(".cat-name").value.trim();
       const l=r.querySelector(".cat-link").value.trim();if(!n&&!l)return;
-      const f=folderIdFrom(l);if(!n||!f){bad="Har function ka naam aur uske folder ki sahi Drive link daalo.";return}
+      const f=folderIdFrom(l);if(!n||!f){bad="Please enter a name and a valid Drive folder link for every function.";return}
       const ml=r.querySelector(".cat-music-link").value.trim();
       const m=musicUrlFrom(ml);
-      if(ml&&!m){bad=n+" ke music link sahi nahi hai — Drive audio file ki link ya mp3 link daalo.";return}
+      if(ml&&!m){bad="The music link for "+n+" is not valid — please paste a Drive audio file link or an MP3 link.";return}
       const cat={n:n,f:f};if(m){cat.m=m;cat.mv=clampVolume(r.querySelector(".cat-music-vol").value,25)}
       cats.push(cat)});
     const pin=$("#fPin").value.trim();
     const expiresAt=expiryFromPreset($("#fExpiry").value,$("#fExpiryNum").value,$("#fExpiryUnit").value);
-    if(!customer)bad="Customer ka naam likho.";
-    else if(pin&&!/^\d{4,6}$/.test(pin))bad="PIN 4 se 6 ank ka rakho, ya khali chhod do.";
-    else if(expiresAt===undefined)bad="Gallery ka samay sahi se chuno — custom samay me number likho.";
-    else if(!cats.length&&!bad)bad="Kam se kam ek function ki Drive link daalo.";
+    if(!customer)bad="Please enter the customer name.";
+    else if(pin&&!/^\d{4,6}$/.test(pin))bad="PIN must be 4 to 6 digits, or leave it empty.";
+    else if(expiresAt===undefined)bad="Please choose a valid gallery duration — enter a number for custom time.";
+    else if(!cats.length&&!bad)bad="Please add a Drive link for at least one function.";
     if(bad){err.textContent=bad;err.style.display="block";err.scrollIntoView({behavior:"smooth",block:"center"});return}
     const st=settings();
     const g={id:Date.now(),customer:customer,studio:$("#fStudio").value.trim(),
@@ -745,7 +745,7 @@ function renderAdmin(){
       wk:st.wm,wmText:st.wmText||$("#fStudio").value.trim(),pin:pin,cats:cats,expiresAt:expiresAt,created:new Date().toISOString()};
     const existing=loadJSON(LS_GAL,[]);
     do{g.code=shortCode()}while(existing.some(x=>x.code===g.code));
-    const btn=$("#btnCreate");btn.disabled=true;btn.textContent="Gallery ban rahi hai…";
+    const btn=$("#btnCreate");btn.disabled=true;btn.textContent="Creating gallery…";
     const ctl=("AbortController" in window)?new AbortController():null;
     const timer=ctl?setTimeout(()=>ctl.abort(),20000):null;
     fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
@@ -755,41 +755,41 @@ function renderAdmin(){
     .catch(()=>false)
     .then(shortOk=>{
       if(timer)clearTimeout(timer);
-      btn.disabled=false;btn.textContent="Gallery Banao";
+      btn.disabled=false;btn.textContent="Create Gallery";
       if(!shortOk)delete g.code;
       const all=loadJSON(LS_GAL,[]);all.unshift(g);localStorage.setItem(LS_GAL,JSON.stringify(all));
       localStorage.setItem(LS_SET,JSON.stringify(Object.assign(st,{studio:g.studio,wa:g.wa})));
       const link=buildLink(g);
       $("#successLink").value=link;$("#successPin").textContent=g.pin||"—";
-      $("#successNote").textContent=shortOk?"Chhota link taiyaar hai — yehi customer ko bhejo.":
-        "Short link nahi bana (Google setup ka ek baar ka update baaki hai), isliye lamba link diya hai — ye bhi bilkul chalega.";
-      $("#btnCopyPin").onclick=()=>copyText(g.pin||"","PIN copy ho gaya");
+      $("#successNote").textContent=shortOk?"Your short link is ready — send this to the customer.":
+        "The short link could not be created (the One-Time Update in your Google setup is still pending), so a long link is given instead — it will work just as well.";
+      $("#btnCopyPin").onclick=()=>copyText(g.pin||"","PIN copied");
       $("#successExpiry").textContent="⏳ "+validityText(g.expiresAt);
       $("#btnWa").href="https://wa.me/?text="+encodeURIComponent(waShareText(customer,link,g.pin,g.expiresAt));
       $("#btnPrev").href=link;
-      $("#btnCopy").onclick=()=>copyText(link,"Link copy ho gayi, ab customer ko WhatsApp par bhej do");
+      $("#btnCopy").onclick=()=>copyText(link,"Link copied — now send it to the customer on WhatsApp");
       const sc=$("#success");sc.style.display="block";sc.scrollIntoView({behavior:"smooth"});
-      toast("Gallery ban gayi")})};
+      toast("Gallery created")})};
 }
 function expStatusHtml(g){
-  if(g.closed)return '<div class="exp-status expired">🔴 Closed — selection submit ho chuki hai, link band hai. Dobara kholne ke liye neeche samay badhao.</div>';
-  if(!g.expiresAt)return '<div class="exp-status forever">♾️ Forever — hamesha live</div>';
-  if(isExpired(g.expiresAt))return '<div class="exp-status expired">🔴 Expired — link band ho gaya hai ('+esc(fmtExpiry(g.expiresAt))+')</div>';
-  return '<div class="exp-status live">🟢 Live — '+esc(remainingText(g.expiresAt))+' ('+esc(fmtExpiry(g.expiresAt))+' tak)</div>'}
+  if(g.closed)return '<div class="exp-status expired">🔴 Closed — selection has been submitted and the link is closed. Extend the time below to reopen it.</div>';
+  if(!g.expiresAt)return '<div class="exp-status forever">♾️ Forever — always live</div>';
+  if(isExpired(g.expiresAt))return '<div class="exp-status expired">🔴 Expired — this link has expired ('+esc(fmtExpiry(g.expiresAt))+')</div>';
+  return '<div class="exp-status live">🟢 Live — '+esc(remainingText(g.expiresAt))+' ('+esc(fmtExpiry(g.expiresAt))+')</div>'}
 function setGalleryExpiry(g,newExp){
   const closed=!!(newExp&&isExpired(newExp));
   const apply=()=>{const all=loadJSON(LS_GAL,[]);const i=all.findIndex(x=>x.id===g.id);
     if(i>=0){all[i].expiresAt=newExp;all[i].closed=closed;localStorage.setItem(LS_GAL,JSON.stringify(all))}
     g.expiresAt=newExp;g.closed=closed;renderGalleries();
-    toast(newExp?(isExpired(newExp)?"Gallery band kar di gayi":"Samay badha diya — "+validityText(newExp)):"Gallery hamesha ke liye live kar di")};
-  if(!g.code){apply();toast("Dhyaan do: ye purana lamba link hai, usme purana samay hi chalega — naya short link banane ke liye gallery dobara banao");return}
+    toast(newExp?(isExpired(newExp)?"Gallery closed":"Time extended — "+validityText(newExp)):"Gallery is now live forever")};
+  if(!g.code){apply();toast("Please note: this is an old long link, so its old expiry will still apply — create the gallery again to get a new short link");return}
   fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify({action:"updateGallery",key:adminKey(),code:g.code,expiresAt:newExp,closed:closed})})
   .then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error("bad");apply()})
-  .catch(()=>toast("Samay update nahi hua — Google setup ka ek baar ka update (naya code) baaki hai, pehle wo karo"))}
+  .catch(()=>toast("Time was not updated — please complete the One-Time Update (new code) in your Google setup first"))}
 function renderGalleries(){
   const all=loadJSON(LS_GAL,[]),box=$("#galList");
-  if(!all.length){box.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">Abhi koi gallery nahi bani hai. "Gallery Banao" se pehli gallery banao.</div>';return}
+  if(!all.length){box.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">No galleries yet. Create your first gallery from "Create Gallery".</div>';return}
   box.innerHTML="";
   all.forEach(g=>{const link=buildLink(g);const d=document.createElement("div");d.className="gal-card";
     d.innerHTML="<h3>"+esc(g.customer)+'</h3><div class="gal-meta">'+new Date(g.created).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+(g.lim?" · Limit "+g.lim+" photos":"")+"</div>"+
@@ -797,25 +797,25 @@ function renderGalleries(){
     '<div class="exp-wrap">'+expStatusHtml(g)+'</div>'+
     '<div class="gal-meta sub-count">Submissions: …</div>'+
     '<div class="link-box"><input type="text" readonly value="'+esc(link)+'"></div>'+
-    '<div class="btn-row"><button class="btn btn-gold btn-sm act-copy">Link Copy Karo</button>'+
-    '<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(waShareText(g.customer,link,g.pin,g.expiresAt))+'">Link + PIN WhatsApp Bhejo</a>'+
-    '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="'+esc(link)+'">Khud Dekho</a>'+
-    '<button class="btn btn-ghost btn-sm act-subs">Submissions Dekho</button>'+
+    '<div class="btn-row"><button class="btn btn-gold btn-sm act-copy">Copy Link</button>'+
+    '<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(waShareText(g.customer,link,g.pin,g.expiresAt))+'">Send Link + PIN on WhatsApp</a>'+
+    '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="'+esc(link)+'">Preview</a>'+
+    '<button class="btn btn-ghost btn-sm act-subs">View Submissions</button>'+
     '<button class="btn btn-ghost btn-sm act-del" style="color:#a33">Delete</button></div>'+
-    '<div class="renew-row"><span style="color:var(--muted);font-size:.92rem;font-weight:600">Samay badhao:</span>'+
+    '<div class="renew-row"><span style="color:var(--muted);font-size:.92rem;font-weight:600">Extend time:</span>'+
     '<button class="btn btn-ghost btn-sm act-ren" data-add="1">+1 Day</button>'+
     '<button class="btn btn-ghost btn-sm act-ren" data-add="7">+7 Days</button>'+
     '<button class="btn btn-ghost btn-sm act-ren" data-add="30">+30 Days</button>'+
     '<button class="btn btn-ghost btn-sm act-forever">Forever</button>'+
-    '<button class="btn btn-ghost btn-sm act-close" style="color:#a33">Abhi Band Karo</button>'+
-    '<input type="datetime-local" class="ren-when" aria-label="Band hone ki tareekh aur samay">'+
-    '<button class="btn btn-gold btn-sm act-setexp">Set Karo</button></div>';
-    d.querySelector(".act-copy").onclick=()=>copyText(link,"Link copy ho gayi, ab customer ko WhatsApp par bhej do");
+    '<button class="btn btn-ghost btn-sm act-close" style="color:#a33">Close Now</button>'+
+    '<input type="datetime-local" class="ren-when" aria-label="Expiry date and time">'+
+    '<button class="btn btn-gold btn-sm act-setexp">Set</button></div>';
+    d.querySelector(".act-copy").onclick=()=>copyText(link,"Link copied — now send it to the customer on WhatsApp");
     d.querySelectorAll(".act-ren").forEach(b=>b.onclick=()=>setGalleryExpiry(g,renewExpiry(g.expiresAt,parseInt(b.dataset.add)*86400000)));
     d.querySelector(".act-forever").onclick=()=>setGalleryExpiry(g,null);
-    d.querySelector(".act-close").onclick=()=>{if(confirm(g.customer+" ki gallery abhi band kar dein? Customer ko link band dikhega."))setGalleryExpiry(g,new Date().toISOString())};
+    d.querySelector(".act-close").onclick=()=>{if(confirm("Close the gallery for "+g.customer+" now? The customer will see the link as closed."))setGalleryExpiry(g,new Date().toISOString())};
     d.querySelector(".act-setexp").onclick=()=>{const v=d.querySelector(".ren-when").value;
-      if(!v){toast("Pehle tareekh aur samay chuno");return}
+      if(!v){toast("Please choose a date and time first");return}
       setGalleryExpiry(g,new Date(v).toISOString())};
     d.querySelector(".act-subs").onclick=()=>{pendingSubFocus=normName(g.customer);
       document.querySelector('.admin-nav button[data-v="subs"]').click()};
@@ -828,8 +828,8 @@ function renderGalleries(){
         const w=d.querySelector(".exp-wrap");if(w)w.innerHTML=expStatusHtml(g);
         const all2=loadJSON(LS_GAL,[]);const i2=all2.findIndex(x=>x.id===g.id);
         if(i2>=0){all2[i2].closed=g.closed;all2[i2].expiresAt=g.expiresAt;localStorage.setItem(LS_GAL,JSON.stringify(all2))}}}).catch(()=>{});
-    d.querySelector(".act-del").onclick=()=>{if(!confirm(g.customer+" ki gallery delete kar dein?"))return;
-      localStorage.setItem(LS_GAL,JSON.stringify(loadJSON(LS_GAL,[]).filter(x=>x.id!==g.id)));renderGalleries();toast("Gallery delete ho gayi")};
+    d.querySelector(".act-del").onclick=()=>{if(!confirm("Delete the gallery for "+g.customer+"?"))return;
+      localStorage.setItem(LS_GAL,JSON.stringify(loadJSON(LS_GAL,[]).filter(x=>x.id!==g.id)));renderGalleries();toast("Gallery deleted")};
     box.appendChild(d)})}
 
 
@@ -852,60 +852,60 @@ function fetchSubmissions(){
   return subsPromise}
 function renderSubmissions(){
   const box=$("#subList");
-  box.innerHTML='<div class="msg"><div class="spin"></div>Submissions aa rahi hain…</div>';
+  box.innerHTML='<div class="msg"><div class="spin"></div>Loading submissions…</div>';
   fetchSubmissions().then(list=>{
-    if(!list.length){box.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">Abhi koi submission nahi aayi hai. Customer gallery me selection karke "Submit Karo — WhatsApp Par Bhi Bhej Do" dabayega to uski gallery ke naam ke neeche yahan dikhegi.</div>';return}
+    if(!list.length){box.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">No submissions yet. When a customer submits their selection from the gallery, it will appear here under their gallery name.</div>';return}
     box.innerHTML="";
     groupSubmissions(list).forEach(grp=>{
       const sec=document.createElement("div");sec.className="gal-card";sec.id="subgrp-"+grp.key.replace(/[^a-z0-9]+/g,"-");
       sec.innerHTML="<h3>"+esc(grp.name)+" gallery</h3>"+
-      '<div class="gal-meta">'+grp.subs.length+" submission"+(grp.subs.length>1?"s":"")+" · sabse nayi upar</div>";
+      '<div class="gal-meta">'+grp.subs.length+" submission"+(grp.subs.length>1?"s":"")+" · newest first</div>";
       grp.subs.forEach(sub=>{
         const card=document.createElement("div");
         card.style.cssText="border-top:1px solid var(--line,#e5d9bd);padding:14px 0 4px;margin-top:10px";
         const when=new Date(sub.submittedAt||sub.date||Date.now()).toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
-        card.innerHTML='<div class="gal-meta">'+when+" · Kul "+(sub.total||0)+" photos"+(sub.customer&&normName(sub.customer)!==grp.key?" · "+esc(sub.customer):"")+(sub.note?" · Note: "+esc(sub.note):"")+"</div>"+
+        card.innerHTML='<div class="gal-meta">'+when+" · Total "+(sub.total||0)+" photos"+(sub.customer&&normName(sub.customer)!==grp.key?" · "+esc(sub.customer):"")+(sub.note?" · Note: "+esc(sub.note):"")+"</div>"+
         (sub.cover&&sub.cover.name?'<span class="tag cover-tag">★ Album Cover: '+esc(sub.cover.name)+(sub.cover.category?" ("+esc(sub.cover.category)+")":"")+"</span>":"")+
         (sub.categories||[]).map(c=>'<span class="tag">'+esc(c.name)+": "+(c.count!=null?c.count:(c.files||[]).length)+"</span>").join("")+
-        '<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--deep);font-weight:600">Photo ke naam dekho</summary><div class="sub-files">'+
+        '<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--deep);font-weight:600">View photo names</summary><div class="sub-files">'+
         esc((sub.categories||[]).map(c=>c.name+":\n"+(c.files||[]).map((f,i)=>(i+1)+". "+f).join("\n")).join("\n\n"))+"</div></details>"+
         '<div class="btn-row" style="margin-top:12px"><button class="btn btn-gold btn-sm act-txt">TXT Download</button>'+
         '<button class="btn btn-ghost btn-sm act-copy">List Copy</button>'+
-        '<button class="btn btn-main btn-sm act-selcopy" style="width:auto">Selected Photos Copy Karo</button></div>'+
+        '<button class="btn btn-main btn-sm act-selcopy" style="width:auto">Copy Selected Photos</button></div>'+
         '<div class="copy-result"></div>';
         card.querySelector(".act-txt").onclick=()=>{
           const blob=new Blob([submissionTxt(sub)],{type:"text/plain;charset=utf-8"});
           const a=document.createElement("a");a.href=URL.createObjectURL(blob);
           a.download=galleryNameOf(sub)+" - Photo Selection.txt";a.click();
-          setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("TXT file download ho gayi")};
-        card.querySelector(".act-copy").onclick=()=>copyText(submissionTxt(sub),"Selection list copy ho gayi");
+          setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("TXT file downloaded")};
+        card.querySelector(".act-copy").onclick=()=>copyText(submissionTxt(sub),"Selection list copied");
         card.querySelector(".act-selcopy").onclick=e=>{
           const btn=e.currentTarget,out=card.querySelector(".copy-result");
           const cats=(sub.categories||[]).map(c=>({name:c.name,
             items:(c.items&&c.items.length?c.items:(c.files||[]).map((n,i)=>({name:n,id:(c.fileIds||[])[i]||""})))
               .filter(f=>f.id&&f.name)}));
-          if(!cats.some(c=>c.items.length)){out.textContent="Is purani submission me photo ID nahi hai, isliye copy nahi ho sakta. TXT se naam milakar copy karo.";return}
-          btn.disabled=true;btn.textContent="Copy ho raha hai…";out.textContent="Drive me Selected folder ban raha hai, thoda intezaar karo…";
+          if(!cats.some(c=>c.items.length)){out.textContent="This older submission has no photo IDs, so it cannot be copied automatically. Please copy using the names in the TXT file.";return}
+          btn.disabled=true;btn.textContent="Copying…";out.textContent="Creating the Selected folder in Drive, please wait…";
           fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
             body:JSON.stringify({action:"copySelected",key:adminKey(),customer:galleryNameOf(sub),
               gallery:sub.gallery||"",cover:sub.cover||null,total:sub.total||0,
               note:sub.note||"",studio:sub.studio||"",submittedAt:sub.submittedAt||sub.date||"",
               txt:submissionTxt(sub),categories:cats})})
           .then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error("bad");
-            out.innerHTML="✓ Ho gaya — "+d.copied+" photos copy hui"+
-              (d.skipped?", "+d.skipped+" pehle se thi (chhod di)":"")+
-              (d.failed?", "+d.failed+" copy nahi hui":"")+
-              '. <a href="'+esc(d.folderUrl)+'" target="_blank" rel="noopener">Drive folder kholo</a>'+
+            out.innerHTML="✓ Done — "+d.copied+" photos copied"+
+              (d.skipped?", "+d.skipped+" already there (skipped)":"")+
+              (d.failed?", "+d.failed+" could not be copied":"")+
+              '. <a href="'+esc(d.folderUrl)+'" target="_blank" rel="noopener">Open Drive folder</a>'+
               '<br><span style="color:var(--muted)">Location: '+esc(d.location||("Jeetu Photo Studio - Photo Selection / Selected Clients / "+(d.folderName||"")))+'</span>'})
-          .catch(()=>{out.textContent="Copy nahi hua. Pehle Settings → Ek Baar Ka Update wala naya code deploy karo, phir dobara try karo."})
-          .then(()=>{btn.disabled=false;btn.textContent="Selected Photos Copy Karo"})};
+          .catch(()=>{out.textContent="Copy failed. Please deploy the new code from Settings → One-Time Update first, then try again."})
+          .then(()=>{btn.disabled=false;btn.textContent="Copy Selected Photos"})};
         sec.appendChild(card)});
       box.appendChild(sec)});
     if(pendingSubFocus){const el=document.getElementById("subgrp-"+pendingSubFocus.replace(/[^a-z0-9]+/g,"-"));
       pendingSubFocus="";
       if(el){el.scrollIntoView({behavior:"smooth",block:"start"});
         el.style.outline="2px solid var(--gold,#c39a3b)";setTimeout(()=>el.style.outline="",2500)}}
-  }).catch(()=>{box.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">Submissions abhi load nahi ho rahi. Pehle Settings me <b>Ek Baar Ka Update</b> wala naya code apne Google setup me paste karke naya version deploy karo, phir yahan dobara dekho.</div>'});
+  }).catch(()=>{box.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">Submissions could not be loaded. Please paste the new code from Settings → <b>One-Time Update</b> into your Google setup, deploy a new version, then check here again.</div>'});
 }
 
 /* ================= CUSTOMER GALLERY ================= */
@@ -984,11 +984,11 @@ function renderExpired(p){
   $("#app").innerHTML='<div class="toran">'+toranSVG(theme)+'</div><div class="lock"><div class="lock-card">'+
   logoImg("logo-lock")+'<div class="fn-label">Photo Selection Gallery</div><h1>'+esc(customer)+'</h1>'+
   '<div class="cust-name">'+esc(studio)+'</div><div class="rule"><span></span></div>'+
-  '<p style="color:var(--deep);font-weight:700;font-size:1.1rem">Ye gallery link band ho gaya hai</p>'+
-  '<p style="color:var(--muted);margin-top:6px">This gallery link has expired. Photo select karne ke liye photographer se samay badhane ko kaho, wahi link phir chal jayega.</p>'+
+  '<p style="color:var(--deep);font-weight:700;font-size:1.1rem">This gallery link has expired</p>'+
+  '<p style="color:var(--muted);margin-top:6px">To select your photos, please ask the photographer to extend the time — the same link will work again.</p>'+
   '<div class="btn-row" style="justify-content:center;margin-top:20px"><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/91'+wa+'?text='+
-  encodeURIComponent("Namaste, main "+customer+" — meri photo selection gallery ka link band ho gaya hai, please samay badha dijiye.")+
-  '">WhatsApp Par Photographer Ko Bolo</a></div></div></div>'}
+  encodeURIComponent("Hello, I am "+customer+". My photo selection gallery link has expired. Please extend the time.")+
+  '">Message Photographer on WhatsApp</a></div></div></div>'}
 function renderClosed(p){
   const customer=p.get("c")||"Customer",studio=p.get("st")||STUDIO_DEFAULT;
   const wa=(p.get("w")||"9548486659").replace(/\D/g,"").slice(-10);
@@ -999,10 +999,10 @@ function renderClosed(p){
   logoImg("logo-lock")+'<div class="fn-label">Photo Selection Gallery</div><h1>'+esc(customer)+'</h1>'+
   '<div class="cust-name">'+esc(studio)+'</div><div class="rule"><span></span></div>'+
   '<p style="color:#145c2e;font-weight:700;font-size:1.15rem">✓ Selection already submitted</p>'+
-  '<p style="color:var(--muted);margin-top:8px">Ye gallery link band ho gaya hai kyunki aapki selection mil chuki hai. Kuch badalna ho to photographer se sampark karein — wo link dobara khol denge.</p>'+
+  '<p style="color:var(--muted);margin-top:8px">This gallery link is now closed because your selection has been received. If you would like to change anything, please contact the photographer — they will reopen the link for you.</p>'+
   '<div class="btn-row" style="justify-content:center;margin-top:20px"><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/91'+wa+'?text='+
-  encodeURIComponent("Namaste, main "+customer+" — maine photo selection submit kar di hai. Kuch badalna hai, please gallery link dobara khol dijiye.")+
-  '">WhatsApp Par Photographer Ko Bolo</a></div></div></div>'}
+  encodeURIComponent("Hello, I am "+customer+". I have submitted my photo selection. I would like to make a change, please reopen the gallery link.")+
+  '">Message Photographer on WhatsApp</a></div></div></div>'}
 function submittedKey(p){const code=p.get("code");
   if(code)return "wg_submitted_"+code;
   let cats=[];try{cats=JSON.parse(p.get("cats")||"[]")}catch(e){}
@@ -1023,12 +1023,12 @@ function renderPinLock(p,ph){
   $("#app").innerHTML='<div class="toran">'+toranSVG(theme)+'</div><div class="lock"><div class="lock-card" id="lockCard">'+
   logoImg("logo-lock")+'<div class="fn-label">Photo Selection Gallery</div><h1>'+esc(customer)+'</h1>'+
   '<div class="cust-name">'+esc(studio)+'</div>'+
-  '<div class="rule"><span></span></div><p style="color:var(--muted)">Gallery kholne ke liye photographer ne jo <b>PIN</b> bheja hai, wo daalo.</p>'+
+  '<div class="rule"><span></span></div><p style="color:var(--muted)">Please enter the <b>PIN</b> sent by the photographer to open your gallery.</p>'+
   '<input type="tel" id="pinInput" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="one-time-code">'+
-  '<div class="err" id="pinErr"></div><button class="btn btn-main" id="pinBtn">Gallery Kholo</button></div></div>';
+  '<div class="err" id="pinErr"></div><button class="btn btn-main" id="pinBtn">Open Gallery</button></div></div>';
   const tryUnlock=()=>{const v=$("#pinInput").value.trim();
     if(pinHash(v)===ph){sessionStorage.setItem("wg_unlock_"+ph,"1");renderCustomerGallery(p)}
-    else{const err=$("#pinErr");err.textContent="PIN galat hai, dobara check karke daalo.";err.style.display="block";
+    else{const err=$("#pinErr");err.textContent="Incorrect PIN. Please check and try again.";err.style.display="block";
       const card=$("#lockCard");card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");
       $("#pinInput").value="";$("#pinInput").focus()}};
   $("#pinBtn").onclick=tryUnlock;
@@ -1056,25 +1056,25 @@ function renderCustomerGallery(p){
   '<header class="cust-head">'+logoImg("logo-cust")+'<div class="fn-label" id="fnLabel"></div><h1 id="custTitle"></h1>'+
   '<div class="cust-name">'+esc(customer)+' &nbsp;·&nbsp; '+esc(studio)+'</div>'+
   '<div class="rule"><span></span></div>'+
-  '<div class="stats"><span>Kul photos <b id="stTotal">…</b></span><span>Select hui <b id="stSel">0</b>'+(lim?' / '+lim:"")+'</span></div>'+
+  '<div class="stats"><span>Total photos <b id="stTotal">…</b></span><span>Selected <b id="stSel">0</b>'+(lim?' / '+lim:"")+'</span></div>'+
   '<div id="expChip"></div>'+
-  '<div class="howto">Jo photo pasand aaye, us par <b>dil wala button</b> dabao</div></header>'+
+  '<div class="howto">Tap the <b>heart button</b> on every photo you like</div></header>'+
   '<div class="prog-wrap"><div class="prog-in"><span class="prog-text" id="progText">0 selected</span>'+
   '<div class="prog-track"><div class="prog-fill green" id="progFill"></div></div></div></div>'+
   '<nav class="cats" id="catTabs"></nav>'+
-  '<div id="gridBox"><div class="msg"><div class="spin"></div>Photos aa rahi hain, thoda intezaar karo…</div></div>'+
-  '<footer class="site-foot">'+logoImg("")+'<div class="fn">'+esc(studio)+'</div><div>Aapki yaadein, hamari zimmedari</div></footer>'+
-  '<div class="bar"><div class="bar-in"><span class="cnt" id="barCnt">0 photo select hui</span>'+
+  '<div id="gridBox"><div class="msg"><div class="spin"></div>Loading photos, please wait…</div></div>'+
+  '<footer class="site-foot">'+logoImg("")+'<div class="fn">'+esc(studio)+'</div><div>Your memories, our responsibility</div></footer>'+
+  '<div class="bar"><div class="bar-in"><span class="cnt" id="barCnt">0 photos selected</span>'+
   '<button class="btn btn-ghost" id="btnSelOnly">★ My Selected Album</button>'+
-  '<button class="btn btn-ghost" id="btnCopyList">List Copy Karo</button>'+
-  '<button class="btn btn-wa" id="btnSend">Review / Submit Karo</button></div></div>'+
+  '<button class="btn btn-ghost" id="btnCopyList">Copy List</button>'+
+  '<button class="btn btn-wa" id="btnSend">Review / Submit</button></div></div>'+
   '<div class="review" id="review"><div class="review-in" id="reviewIn"></div></div>'+
-  '<div class="lb" id="lb"><button class="lb-close" id="lbClose" aria-label="Band karo">✕</button>'+
-  '<button class="lb-nav lb-prev" id="lbPrev" aria-label="Pichli photo">‹</button>'+
+  '<div class="lb" id="lb"><button class="lb-close" id="lbClose" aria-label="Close">✕</button>'+
+  '<button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous photo">‹</button>'+
   '<div><div class="lb-frame" id="lbFrame"></div><div class="lb-count" id="lbCount" style="text-align:center"></div>'+
   '<div class="lb-btns"><button class="btn btn-gold" id="lbSel"></button>'+
-  '<button class="btn btn-ghost" id="lbCover" style="color:#ffe9bd">★ Album Cover Banao</button></div></div>'+
-  '<button class="lb-nav lb-next" id="lbNext" aria-label="Agli photo">›</button></div>';
+  '<button class="btn btn-ghost" id="lbCover" style="color:#ffe9bd">★ Set as Album Cover</button></div></div>'+
+  '<button class="lb-nav lb-next" id="lbNext" aria-label="Next photo">›</button></div>';
   Sound.paint();
   const exp=p.get("exp");
   const paintExp=()=>{const el=$("#expChip");if(!el||!exp)return;
@@ -1101,11 +1101,11 @@ function renderCustomerGallery(p){
     return Object.assign({},f,{ci:cover.ci,cat:c.name})}
   function coverInfo(){const f=coverFile();return f?{name:f.name,id:f.id,category:f.cat}:null}
   function setCover(f){const key=f.ci+":"+f.id;
-    if(isCover(f)){cover=null;saveCover();toast("Album cover hata diya")}
+    if(isCover(f)){cover=null;saveCover();toast("Album cover removed")}
     else{if(!selected.has(key)){
-        if(lim&&selected.size>=lim){toast("Sirf "+lim+" photo select kar sakte ho. Pehle koi ek hatao.");return}
+        if(lim&&selected.size>=lim){toast("You can select only "+lim+" photos. Please remove one first.");return}
         selected.add(key);saveSel()}
-      cover={ci:f.ci,id:f.id};saveCover();toast("★ Ye photo Album Cover ban gayi")}
+      cover={ci:f.ci,id:f.id};saveCover();toast("★ This photo is now your Album Cover")}
     paintHead();paintTabs();paintLbBtn();
     if(state.active==="selected")renderGrid();
     else $$(".tile").forEach(t=>{const on=cover&&(t.dataset.key===cover.ci+":"+cover.id);
@@ -1132,21 +1132,21 @@ function renderCustomerGallery(p){
     const theme=isSel?"selected":themeKey(act?act.name:(cats[0]&&cats[0].n));
     document.body.dataset.theme=theme;$("#toran").innerHTML=toranSVG(isSel?"wedding":theme);
     $("#fnLabel").textContent=isSel?"My Selected Album":(act?(FN_LABEL[theme]||act.name):"Wedding Gallery");
-    $("#custTitle").textContent=isSel?"My Selected Album":(act?act.name:"Saari Photos");
+    $("#custTitle").textContent=isSel?"My Selected Album":(act?act.name:"All Photos");
     paintProgress();
     $("#stTotal").textContent=allFiles().length||"…";
     $("#stSel").textContent=selected.size;
-    $("#barCnt").textContent=selected.size+" photo select hui"+(lim?" / "+lim:"")}
+    $("#barCnt").textContent=selected.size+(selected.size===1?" photo selected":" photos selected")+(lim?" / "+lim:"")}
   function paintTabs(){const box=$("#catTabs");box.innerHTML="";
     const mk=(label,count,cov,val,extra)=>{const b=document.createElement("button");
       b.className="cat-card"+(val==="all"?" all-card":"")+(extra?" "+extra:"")+(state.active===val?" on":"");
       b.innerHTML=(cov?'<img src="'+thumb(cov,600)+'" alt="" loading="lazy">':'<img alt="">')+
         '<div class="cn">'+esc(label)+'</div><div class="cc">'+count+' photos</div>';
       b.onclick=()=>{state.active=val;state.selOnly=false;musicForActive();
-        $("#btnSelOnly").textContent=val==="selected"?"Saari Photos Dekho":"★ My Selected Album";
+        $("#btnSelOnly").textContent=val==="selected"?"View All Photos":"★ My Selected Album";
         paintHead();paintTabs();renderGrid()};
       box.appendChild(b)};
-    if(state.cats.length>1)mk("All — Saari Photos",allFiles().length,(allFiles()[0]||{}).id,"all");
+    if(state.cats.length>1)mk("All Photos",allFiles().length,(allFiles()[0]||{}).id,"all");
     state.cats.forEach((c,i)=>mk(c.name,c.loaded?c.files.length:"…",(c.files[0]||{}).id,i));
     const cf=coverFile();
     const firstSel=allFiles().find(f=>selected.has(f.ci+":"+f.id));
@@ -1157,11 +1157,11 @@ function renderCustomerGallery(p){
     const wm=wk?'<div class="wm">'+("<span>"+esc(wmText)+"</span>").repeat(6)+"</div>":"";
     d.innerHTML='<div class="ph"><img src="'+thumb(f.id,700)+'" alt="'+esc(f.cat)+' photo" loading="lazy" decoding="async" draggable="false">'+
       wm+(f.video?'<div class="play"><span><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></div>':"")+
-      '<div class="shield"></div><span class="badge">✓ Select ho gayi</span>'+
+      '<div class="shield"></div><span class="badge">✓ Selected</span>'+
       (isCover(f)?'<span class="cover-badge">★ Album Cover</span>':"")+
-      (selected.has(key)?'<button class="cover-btn'+(isCover(f)?" on":"")+'" aria-label="Album cover banao" title="Album Cover">★</button>':"")+
+      (selected.has(key)?'<button class="cover-btn'+(isCover(f)?" on":"")+'" aria-label="Set as album cover" title="Album Cover">★</button>':"")+
       (state.active==="all"||state.selOnly?'<span class="catlab">'+esc(f.cat)+"</span>":"")+
-      '<button class="heart" aria-label="Photo select karo">'+HEART+"</button></div>";
+      '<button class="heart" aria-label="Select photo">'+HEART+"</button></div>";
     d.querySelector(".shield").onclick=()=>openLb(idx);
     d.querySelector(".heart").onclick=e=>{e.stopPropagation();toggleSel(f,e.currentTarget)};
     const cb=d.querySelector(".cover-btn");
@@ -1171,7 +1171,7 @@ function renderCustomerGallery(p){
     let h='<div class="sel-head">';
     if(cf)h+='<div class="cover-hero"><img src="'+thumb(cf.id,1000)+'" alt="Album cover photo" draggable="false">'+
       '<div class="ch-label">★ Album Cover</div><div style="color:#8a6558;font-size:.92rem">'+esc(cf.cat)+'</div></div>';
-    else if(selected.size)h+='<p style="color:var(--muted);margin-bottom:6px">Album cover chunne ke liye kisi select hui photo par <b>★</b> dabao.</p>';
+    else if(selected.size)h+='<p style="color:var(--muted);margin-bottom:6px">To choose an album cover, tap <b>★</b> on any selected photo.</p>';
     h+='<div class="sel-prog"><div class="prog-in"><span class="prog-text" id="selProgText">'+esc(pi.text)+'</span>'+
       '<div class="prog-track"><div class="prog-fill '+pi.cls+'" id="selProgFill" style="width:'+pi.pct+'%"></div></div></div></div>';
     h+='<div class="sel-chips"><button class="sel-chip'+(state.selFilter==="all"?" on":"")+'" data-sf="all">All Selected ('+selected.size+')</button>';
@@ -1184,11 +1184,11 @@ function renderCustomerGallery(p){
     const box=$("#gridBox");
     const loading=state.cats.some(c=>!c.loaded);
     const isSel=state.active==="selected";
-    if(!state.list.length){box.innerHTML=(isSel?selectedHeadHtml():"")+'<div class="msg">'+(loading?'<div class="spin"></div>Photos aa rahi hain, thoda intezaar karo…':
-      isSel?(selected.size?"Is function me abhi koi photo select nahi hui hai.":
-        "Abhi koi photo select nahi hui hai. Gallery me dil wala button dabakar apni pasand ki photos chuno, wo yahan dikhengi."):
-      state.selOnly?"Abhi koi photo select nahi hui hai. Dil wala button dabakar photo chuno.":
-      "Photos load nahi ho rahi, photographer se naya link mango.")+"</div>";
+    if(!state.list.length){box.innerHTML=(isSel?selectedHeadHtml():"")+'<div class="msg">'+(loading?'<div class="spin"></div>Loading photos, please wait…':
+      isSel?(selected.size?"No photos selected in this function yet.":
+        "No photos selected yet. Tap the heart button in the gallery to choose your favourite photos — they will appear here."):
+      state.selOnly?"No photos selected yet. Tap the heart button to choose photos.":
+      "Photos could not be loaded. Please ask the photographer for a new link.")+"</div>";
       wireSelChips();paintHead();return}
     box.innerHTML=(isSel?selectedHeadHtml():"")+'<div class="grid" id="grid"></div><div id="sentinel" style="height:2px"></div>';
     wireSelChips();
@@ -1204,7 +1204,7 @@ function renderCustomerGallery(p){
   function toggleSel(f,btn){const key=f.ci+":"+f.id;
     if(selected.has(key)){selected.delete(key);
       if(isCover(f)){cover=null;saveCover()}}
-    else{if(lim&&selected.size>=lim){toast("Sirf "+lim+" photo select kar sakte ho. Pehle koi ek hatao.");return}
+    else{if(lim&&selected.size>=lim){toast("You can select only "+lim+" photos. Please remove one first.");return}
       selected.add(key);if(btn){btn.classList.remove("pop");void btn.offsetWidth;btn.classList.add("pop")}}
     saveSel();
     paintHead();paintTabs();paintLbBtn();
@@ -1216,7 +1216,7 @@ function renderCustomerGallery(p){
         const cb=t.querySelector(".cover-btn");if(cb)cb.remove()}
       else if(!t.querySelector(".cover-btn")){
         const cb=document.createElement("button");cb.className="cover-btn";
-        cb.setAttribute("aria-label","Album cover banao");cb.title="Album Cover";cb.textContent="★";
+        cb.setAttribute("aria-label","Set as album cover");cb.title="Album Cover";cb.textContent="★";
         cb.onclick=e=>{e.stopPropagation();setCover(f)};
         t.querySelector(".ph").appendChild(cb)}}})}
   /* lightbox */
@@ -1233,11 +1233,11 @@ function renderCustomerGallery(p){
       if(n&&!n.video){const im=new Image();im.src=thumb(n.id,1400)}})}
   function paintLbBtn(){const f=state.list[state.lbIdx],b=$("#lbSel");if(!f||!b)return;
     const on=selected.has(f.ci+":"+f.id);
-    b.textContent=on?"Selection Hatao":"Ye Photo Select Karo";
+    b.textContent=on?"Remove Selection":"Select This Photo";
     b.style.background=on?"#a33b3b":"";
     const cb=$("#lbCover");
     if(cb){const isc=isCover(f);
-      cb.textContent=isc?"★ Album Cover Hai — Hatao":"★ Album Cover Banao";
+      cb.textContent=isc?"★ Album Cover — Remove":"★ Set as Album Cover";
       cb.style.background=isc?"#d9a93f":"";cb.style.color=isc?"#2a0e13":"#ffe9bd"}}
   $("#lbClose").onclick=closeLb;
   $("#lbPrev").onclick=()=>{state.lbIdx=(state.lbIdx-1+state.list.length)%state.list.length;paintLb()};
@@ -1259,15 +1259,15 @@ function renderCustomerGallery(p){
   function selectionText(note){return englishSelectionText(customer,studio,groupedSelection(),note||"",coverInfo())}
   function openReview(){const groups=groupedSelection();
     const total=groups.reduce((a,g)=>a+g.count,0);
-    if(!total){toast("Pehle kuch photos select karo, dil wala button dabao");return}
+    if(!total){toast("Please select some photos first — tap the heart button");return}
     const box=$("#reviewIn");
-    box.innerHTML='<h2>Selection Review Karo</h2>'+
-    '<p style="color:var(--muted);margin:8px 0 4px">'+esc(customer)+' — kul <b>'+total+' photos</b> select hui hain'+(lim?" (limit "+lim+")":"")+'. Sab sahi hai to neeche Submit kar do.</p>'+
-    (coverInfo()?'<p style="margin:6px 0"><span class="tag cover-tag">★ Album Cover select ho gaya hai</span></p>':"")+
+    box.innerHTML='<h2>Review Your Selection</h2>'+
+    '<p style="color:var(--muted);margin:8px 0 4px">'+esc(customer)+' — you have selected <b>'+total+' photos</b>'+(lim?" (limit "+lim+")":"")+'. If everything looks correct, please submit below.</p>'+
+    (coverInfo()?'<p style="margin:6px 0"><span class="tag cover-tag">★ Album Cover selected</span></p>':"")+
     groups.map(g=>'<div class="rev-group"><b style="color:var(--deep);font-size:1.1rem">'+esc(g.name)+' — '+g.count+' photos</b>'+
       '<div class="rev-thumbs">'+g.thumbs.map(id=>'<img src="'+thumb(id,300)+'" alt="" loading="lazy">').join("")+"</div></div>").join("")+
-    '<div class="field" style="margin-top:18px"><label class="f">Tumhara Naam</label><input type="text" id="revName" value="'+esc(customer)+'"></div>'+
-    '<div class="field"><label class="f">Kuch kehna hai to yahan likho (optional)</label><textarea id="revNote" placeholder="e.g. Album ke cover ke liye pehli wali photo rakhna"></textarea></div>'+
+    '<div class="field" style="margin-top:18px"><label class="f">Your Name</label><input type="text" id="revName" value="'+esc(customer)+'"></div>'+
+    '<div class="field"><label class="f">Any message for the photographer? (optional)</label><textarea id="revNote" placeholder="e.g. Please keep the first photo for the album cover"></textarea></div>'+
     '<div class="err" id="revErr"></div>'+
     '<div class="btn-row"><button class="btn btn-ghost" id="revBack">Back — Choose More Photos</button>'+
     '<button class="btn btn-wa" id="revSubmit" style="flex:1">Submit Selection</button></div>'+
@@ -1312,7 +1312,7 @@ function renderCustomerGallery(p){
     (confirmed?"":'<button class="btn btn-gold" id="doneRetry">Try Submit Again</button>')+'</div>'+
     '<p class="serif" style="color:var(--deep);font-size:1.3rem;font-weight:700;margin-top:20px">— '+esc(studio)+'</p></div>';
     $("#review").scrollTop=0;
-    $("#doneCopy").onclick=()=>copyText(s.txt,"Selection list copy ho gayi");
+    $("#doneCopy").onclick=()=>copyText(s.txt,"Selection list copied");
     $("#doneShare").onclick=async()=>{
       const txtContent=payload?submissionTxt(payload):s.txt;
       const fileName=(customer||"Customer")+" - Photo Selection.txt";
@@ -1327,18 +1327,18 @@ function renderCustomerGallery(p){
     const retry=$("#doneRetry");if(retry)retry.onclick=openReview}
   $("#btnSend").onclick=openReview;
   $("#btnCopyList").onclick=()=>{const s=selectionText();
-    if(!s.total){toast("Pehle kuch photos select karo");return}
-    copyText(s.txt,"Selection list copy ho gayi")};
+    if(!s.total){toast("Please select some photos first");return}
+    copyText(s.txt,"Selection list copied")};
   $("#btnSelOnly").onclick=e=>{
     if(state.active==="selected"){state.active=state.cats.length>1?"all":0;
       e.currentTarget.textContent="★ My Selected Album"}
     else{state.active="selected";state.selFilter="all";
-      e.currentTarget.textContent="Saari Photos Dekho"}
+      e.currentTarget.textContent="View All Photos"}
     state.selOnly=false;musicForActive();paintHead();paintTabs();renderGrid();
     window.scrollTo({top:0,behavior:"smooth"})};
   /* load categories */
   paintHead();paintTabs();
-  if(!cats.length){$("#gridBox").innerHTML='<div class="msg">Gallery link sahi nahi hai, photographer se naya link mango.</div>';return}
+  if(!cats.length){$("#gridBox").innerHTML='<div class="msg">This gallery link is not valid. Please ask the photographer for a new link.</div>';return}
   state.cats.forEach((c,ci)=>{
     jsonp(c.folder).then(d=>{
       if(!d||!d.ok)throw new Error("bad");
@@ -1357,10 +1357,10 @@ function renderShortGallery(code){
   $("#app").innerHTML='<div class="toran">'+toranSVG("wedding")+'</div>'+
   '<div class="lock"><div class="lock-card">'+logoImg("logo-lock")+
   '<div class="fn-label">Photo Selection Gallery</div><h1>Jeetu Photo Studio</h1>'+
-  '<div class="msg" id="shortMsg"><div class="spin"></div>Gallery khul rahi hai, thoda intezaar karo…</div></div></div>';
+  '<div class="msg" id="shortMsg"><div class="spin"></div>Opening your gallery, please wait…</div></div></div>';
   const fail=()=>{const m=$("#shortMsg");if(!m)return;
-    m.innerHTML='Ye gallery link sahi nahi hai ya gallery mil nahi rahi. Photographer se naya link mango.'+
-    '<div class="btn-row" style="justify-content:center;margin-top:16px"><button class="btn btn-gold" onclick="location.reload()">Dobara Try Karo</button></div>'};
+    m.innerHTML='This gallery link is not valid, or the gallery could not be found. Please ask the photographer for a new link.'+
+    '<div class="btn-row" style="justify-content:center;margin-top:16px"><button class="btn btn-gold" onclick="location.reload()">Try Again</button></div>'};
   if(!/^[a-z0-9]{4,12}$/.test(code)){fail();return}
   jsonpUrl(SCRIPT_URL+"?action=gallery&code="+encodeURIComponent(code))
   .then(d=>{if(!d||!d.ok||!d.config||!Array.isArray(d.config.cats)||!d.config.cats.length)throw new Error("bad");
