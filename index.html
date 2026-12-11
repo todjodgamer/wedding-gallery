@@ -123,7 +123,28 @@ input[type=datetime-local]{width:100%;padding:11px 12px;border:1px solid var(--l
 .tile .ph{position:relative;border:1px solid var(--gold);outline:3px solid #fffdf7;outline-offset:-4px;overflow:hidden;background:#eadfc6}
 .tile img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
 .shield{position:absolute;inset:0;z-index:2}
-.wm{position:absolute;inset:-40%;z-index:3;pointer-events:none;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;transform:rotate(-24deg);opacity:.16;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.05rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.wm{position:absolute;inset:-40%;z-index:3;pointer-events:none;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;transform:rotate(-24deg);opacity:.35;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:700;font-size:1.05rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.65);user-select:none}
+.wm span{padding:14px 18px;white-space:nowrap}
+.wm-lg{font-size:1.7rem;z-index:4}
+.lb-img-wrap{position:relative;overflow:hidden;line-height:0}
+.lb-img-wrap img{line-height:normal}
+.cover-hero .ph-wrap{position:relative;overflow:hidden}
+.wm-controls{border:1px solid var(--line);border-radius:8px;padding:16px;margin:0 0 18px;background:rgba(255,253,247,.55)}
+.wm-slider{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.wm-slider label{flex:1;min-width:210px;font-weight:600;color:var(--deep)}
+.wm-slider input[type=range]{flex:1;min-width:150px;accent-color:var(--accent)}
+.wm-slider output{font-weight:700;color:var(--deep);min-width:52px;text-align:right}
+.wm-preview{position:relative;height:170px;border-radius:8px;overflow:hidden;margin-top:14px;background:linear-gradient(135deg,#7a4a2a,#c98a4b 45%,#571414);border:1px solid var(--gold)}
+.wm-preview .wm{font-size:1.35rem}
+.wm-preview-tag{position:absolute;left:10px;bottom:10px;z-index:5;background:rgba(42,14,19,.72);color:#ffe9bd;padding:4px 10px;border-radius:999px;font-size:.8rem;font-weight:600}
+.wm-center{inset:0;transform:none;display:block}
+.wm-center .wm-repeats{position:absolute;inset:-40%;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;transform:rotate(-24deg);opacity:.35;font-size:1rem}
+.wm-center .wm-main{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 6%}
+.wm-center .wm-main span{transform:rotate(-24deg);font-size:clamp(1.15rem,4.6vw,2.3rem);line-height:1.15;letter-spacing:.04em;white-space:normal}
+.wm-lg.wm-center .wm-main span{font-size:clamp(1.8rem,7vw,3.4rem)}
+.wm-corner{inset:auto;right:6px;bottom:6px;transform:rotate(-8deg);display:block;font-size:.95rem}
+.wm-corner span{padding:4px 8px;background:rgba(42,14,19,.35);border-radius:6px}
+.wm-lg.wm-corner{font-size:1.4rem}
 .heart{position:absolute;right:8px;bottom:8px;z-index:5;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.85);background:rgba(255,252,244,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 5px 14px rgba(60,35,5,.3);transition:transform .18s}
 .heart svg{width:24px;height:24px;fill:none;stroke:#a33b3b;stroke-width:2}
 .tile.sel{box-shadow:0 0 0 2px var(--gold),0 14px 32px rgba(160,110,10,.35)}
@@ -156,6 +177,8 @@ input[type=datetime-local]{width:100%;padding:11px 12px;border:1px solid var(--l
 .lb-video{position:relative;width:min(92vw,720px);aspect-ratio:16/9;max-height:68vh;margin:0 auto;border-radius:10px;overflow:hidden;background:#160b06}
 .lb-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px;display:block}
 .lb-video-msg{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;padding:20px;color:#ffe9bd;background:rgba(22,11,6,.88);z-index:2}
+.lb-video-top{position:absolute;top:0;left:0;right:0;height:44px;z-index:6;display:flex;align-items:center;gap:9px;padding:0 14px;background:linear-gradient(180deg,rgba(42,14,19,.97),rgba(42,14,19,.94));border-bottom:1px solid rgba(217,169,63,.55);color:#ffe9bd;font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:700;letter-spacing:.06em;pointer-events:none;user-select:none}
+.lb-video-top img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid rgba(217,169,63,.8);display:block}
 .lb-video-msg.hidden{display:none}
 .lb-count{color:#e8d9b8;margin:14px 0 4px;letter-spacing:.14em}
 .lb-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
@@ -310,6 +333,13 @@ function renewExpiry(current,addMs,now){now=now||Date.now();
   return new Date(Math.max(now,isNaN(cur)?now:cur)+addMs).toISOString()}
 function clampVolume(v,def){const n=parseFloat(v);if(isNaN(n))return def==null?25:def;
   return Math.max(0,Math.min(100,Math.round(n)))}
+function clampOpacity(v,def){const n=parseFloat(v);if(isNaN(n))return def==null?35:def;
+  return Math.max(0,Math.min(100,Math.round(n)))}
+function normWmPos(v){return v==="diagonal"||v==="corner"?v:"center"}
+function watermarkHtml(text,opacity,cls,pos){const t=esc(text||STUDIO_DEFAULT),op=clampOpacity(opacity,35)/100;pos=normWmPos(pos);
+  if(pos==="corner")return '<div class="wm wm-corner '+(cls||"")+'" aria-hidden="true" style="opacity:'+op+'"><span>'+t+"</span></div>";
+  if(pos==="diagonal")return '<div class="wm '+(cls||"")+'" aria-hidden="true" style="opacity:'+op+'">'+("<span>"+t+"</span>").repeat(9)+"</div>";
+  return '<div class="wm wm-center '+(cls||"")+'" aria-hidden="true"><div class="wm-repeats" style="opacity:'+(op*.35)+'">'+("<span>"+t+"</span>").repeat(9)+'</div><div class="wm-main" style="opacity:'+op+'"><span>'+t+"</span></div></div>"}
 function musicUrlFrom(v){v=String(v||"").trim();if(!v)return "";
   let m=v.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,})/)||
     v.match(/drive\.google\.com\/(?:open|uc)\?[^\s]*[?&]?id=([A-Za-z0-9_-]{10,})/)||
@@ -354,13 +384,14 @@ function buildSubmission(o){
     selectedFiles:categories.flatMap(c=>c.items)}}
 function galleryConfig(g){return{cats:g.cats,customer:g.customer,studio:g.studio||"",
   whatsapp:g.wa||"",limit:g.lim||0,pinHash:g.pin?pinHash(g.pin):"",
-  wm:g.wk?1:0,wmText:g.wmText||"",expiresAt:g.expiresAt||null,closed:!!g.closed}}
+  wm:g.wk?1:0,wmText:g.wmText||"",wmImgOpacity:clampOpacity(g.wmImgOpacity,35),wmVideoOpacity:clampOpacity(g.wmVideoOpacity,35),wmPos:normWmPos(g.wmPos),expiresAt:g.expiresAt||null,closed:!!g.closed}}
 function configToParams(cfg,code){const q=new URLSearchParams();
   if(code)q.set("code",code);if(isClosedConfig(cfg))q.set("closed","1");
   q.set("cats",JSON.stringify(cfg.cats||[]));q.set("c",cfg.customer||"Customer");
   if(cfg.studio)q.set("st",cfg.studio);if(cfg.whatsapp)q.set("w",cfg.whatsapp);
   if(cfg.limit)q.set("lim",cfg.limit);q.set("wk",cfg.wm?"1":"0");
   if(cfg.wm&&cfg.wmText)q.set("wt",cfg.wmText);
+  if(cfg.wm){q.set("wio",clampOpacity(cfg.wmImgOpacity,35));q.set("wvo",clampOpacity(cfg.wmVideoOpacity,35));q.set("wp",normWmPos(cfg.wmPos))}
   if(cfg.pinHash)q.set("ph",cfg.pinHash);
   if(cfg.expiresAt)q.set("exp",cfg.expiresAt);return q}
 function waShareText(customer,link,pin,expiresAt){return "Hello "+customer+", your wedding photo gallery from Jeetu Photo Studio is ready. Please open this link and select your favourite photos:\n"+link+(pin?"\n\nGallery PIN: "+pin:"")+(expiresAt?"\n\nThis link is valid until "+fmtExpiry(expiresAt)+". Please select your photos in time.":"")+"\n\n— Jeetu Photo Studio"}
@@ -688,13 +719,14 @@ function postJson(body,retries){const attempt=n=>fetch(SCRIPT_URL,{method:"POST"
   return attempt(retries||0)}
 function adminKey(){let k=localStorage.getItem("wg_adminkey");
   if(!k){k="wg"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem("wg_adminkey",k)}return k}
-function settings(){const s=Object.assign({studio:STUDIO_DEFAULT,wa:"9548486659",wm:true,wmText:STUDIO_DEFAULT},loadJSON(LS_SET,{}));if(!String(s.studio||"").trim())s.studio=STUDIO_DEFAULT;if(!String(s.wmText||"").trim())s.wmText=s.studio;return s}
+function settings(){const s=Object.assign({studio:STUDIO_DEFAULT,wa:"9548486659",wm:true,wmText:STUDIO_DEFAULT,wmImgOpacity:35,wmVideoOpacity:35,wmPos:"center"},loadJSON(LS_SET,{}));if(!String(s.studio||"").trim())s.studio=STUDIO_DEFAULT;if(!String(s.wmText||"").trim())s.wmText=s.studio;s.wmImgOpacity=clampOpacity(s.wmImgOpacity,35);s.wmVideoOpacity=clampOpacity(s.wmVideoOpacity,35);s.wmPos=normWmPos(s.wmPos);return s}
 function buildLink(g){if(g.code)return location.origin+location.pathname+"#g="+g.code;
   const q=new URLSearchParams();
   q.set("cats",JSON.stringify(g.cats)); q.set("c",g.customer);
   if(g.studio)q.set("st",g.studio); if(g.wa)q.set("w",g.wa);
   if(g.lim)q.set("lim",g.lim); q.set("wk",g.wk?"1":"0");
   if(g.wk&&g.wmText)q.set("wt",g.wmText);
+  if(g.wk){q.set("wio",clampOpacity(g.wmImgOpacity,35));q.set("wvo",clampOpacity(g.wmVideoOpacity,35));q.set("wp",normWmPos(g.wmPos))}
   if(g.pin)q.set("ph",pinHash(g.pin));
   if(g.expiresAt)q.set("exp",g.expiresAt);
   return location.origin+location.pathname+"#"+q.toString()}
@@ -752,8 +784,13 @@ function renderAdmin(){
   '<div class="card"><div class="grid2">'+
   '<div class="field"><label class="f">Studio Name</label><input type="text" id="sStudio" value="'+esc(s.studio)+'"></div>'+
   '<div class="field"><label class="f">WhatsApp Number</label><input type="tel" id="sWa" value="'+esc(s.wa)+'"></div></div>'+
-  '<div class="switch-row"><input type="checkbox" id="sWm" '+(s.wm?"checked":"")+'><label for="sWm">Add a light watermark on photos</label></div>'+
+  '<div class="wm-controls"><div class="switch-row" style="margin-top:0"><input type="checkbox" id="sWm" '+(s.wm?"checked":"")+'><label for="sWm"><b>Watermark On / Off</b> — show watermark on photos and videos</label></div>'+
   '<div class="field"><label class="f">Watermark text</label><input type="text" id="sWmText" placeholder="Jeetu Photo Studio" value="'+esc(s.wmText)+'"></div>'+
+  '<div class="field"><label class="f">Watermark position</label><select id="sWmPos"><option value="center"'+(s.wmPos==="center"?" selected":"")+'>Center (beech me, bada)</option><option value="diagonal"'+(s.wmPos==="diagonal"?" selected":"")+'>Diagonal repeat</option><option value="corner"'+(s.wmPos==="corner"?" selected":"")+'>Corner</option></select></div>'+
+  '<div class="wm-slider"><label for="sWmImgOpacity">Image watermark transparency (opacity)</label><input type="range" id="sWmImgOpacity" min="0" max="100" step="1" value="'+s.wmImgOpacity+'"><output id="sWmImgOpacityVal">'+s.wmImgOpacity+'%</output></div>'+
+  '<div class="wm-slider"><label for="sWmVideoOpacity">Video watermark transparency (opacity)</label><input type="range" id="sWmVideoOpacity" min="0" max="100" step="1" value="'+s.wmVideoOpacity+'"><output id="sWmVideoOpacityVal">'+s.wmVideoOpacity+'%</output></div>'+
+  '<div class="wm-preview" id="wmPreview">'+(s.wm?watermarkHtml(s.wmText,s.wmImgOpacity,"",s.wmPos):"")+'<span class="wm-preview-tag">Live preview'+(s.wm?"":" — watermark off")+'</span></div>'+
+  '<p style="color:var(--muted);margin-top:8px;font-size:.92rem">Higher percentage means a stronger, more visible watermark. Image and video can be set separately.</p></div>'+
   '<button class="btn btn-main" id="btnSaveSet">Save</button>'+
   '<div class="field" style="margin-top:22px"><label class="f">Your Admin Key (to view submissions)</label><div class="link-box" style="margin:0"><input type="text" id="sAdminKey" value="'+esc(adminKey())+'"><button type="button" class="btn btn-gold btn-sm" id="btnSaveKey">Save Key</button><button type="button" class="btn btn-ghost btn-sm" id="btnCopyKey">Copy</button></div><p style="color:var(--muted);margin-top:8px;font-size:.92rem">If you change the key, the One-Time Update code below will also be regenerated with the new key — paste it into your Google setup again and deploy a new version.</p></div></div>'+
   '<details class="update" id="updatePanel"><summary>One-Time Update</summary>'+
@@ -779,9 +816,14 @@ function renderAdmin(){
     $$(".admin-nav button").forEach(x=>x.classList.toggle("on",x===b));
     ["create","list","subs","set"].forEach(v=>$("#v-"+v).classList.toggle("hidden",v!==b.dataset.v));
     if(b.dataset.v==="list")renderGalleries();if(b.dataset.v==="subs")renderSubmissions()});
+  const paintWmPreview=()=>{const on=$("#sWm").checked,txt=$("#sWmText").value.trim()||STUDIO_DEFAULT;
+    const io=clampOpacity($("#sWmImgOpacity").value,35),vo=clampOpacity($("#sWmVideoOpacity").value,35);
+    $("#sWmImgOpacityVal").textContent=io+"%";$("#sWmVideoOpacityVal").textContent=vo+"%";
+    $("#wmPreview").innerHTML=(on?watermarkHtml(txt,io,"",$("#sWmPos").value):"")+'<span class="wm-preview-tag">Live preview'+(on?"":" — watermark off")+"</span>"};
+  ["sWm","sWmText","sWmImgOpacity","sWmVideoOpacity","sWmPos"].forEach(id=>{$("#"+id).addEventListener("input",paintWmPreview);$("#"+id).addEventListener("change",paintWmPreview)});
   $("#btnSaveSet").onclick=()=>{localStorage.setItem(LS_SET,JSON.stringify({
     studio:$("#sStudio").value.trim(),wa:$("#sWa").value.replace(/\D/g,"").slice(-10),
-    wm:$("#sWm").checked,wmText:$("#sWmText").value.trim()}));
+    wm:$("#sWm").checked,wmText:$("#sWmText").value.trim(),wmImgOpacity:clampOpacity($("#sWmImgOpacity").value,35),wmVideoOpacity:clampOpacity($("#sWmVideoOpacity").value,35),wmPos:normWmPos($("#sWmPos").value)}));
     $("#fStudio").value=$("#sStudio").value.trim();$("#fWa").value=$("#sWa").value.trim();toast("Settings saved")};
   $("#btnCreate").onclick=()=>{
     const err=$("#fErr");err.style.display="none";
@@ -805,7 +847,7 @@ function renderAdmin(){
     const st=settings();
     const g={id:Date.now(),customer:customer,studio:$("#fStudio").value.trim(),
       wa:$("#fWa").value.replace(/\D/g,"").slice(-10),lim:parseInt($("#fLim").value)||0,
-      wk:st.wm,wmText:st.wmText||$("#fStudio").value.trim(),pin:pin,cats:cats,expiresAt:expiresAt,created:new Date().toISOString()};
+      wk:st.wm,wmText:st.wmText||$("#fStudio").value.trim(),wmImgOpacity:st.wmImgOpacity,wmVideoOpacity:st.wmVideoOpacity,wmPos:st.wmPos,pin:pin,cats:cats,expiresAt:expiresAt,created:new Date().toISOString()};
     const existing=loadJSON(LS_GAL,[]);
     do{g.code=shortCode()}while(existing.some(x=>x.code===g.code));
     const btn=$("#btnCreate");btn.disabled=true;btn.textContent="Creating gallery…";
@@ -1101,7 +1143,7 @@ function renderCustomerGallery(p){
   let cats=[];try{cats=JSON.parse(p.get("cats")||"[]")}catch(e){}
   cats=cats.filter(c=>c&&c.n&&c.f);
   const customer=p.get("c")||"Customer",studio=p.get("st")||STUDIO_DEFAULT,wa=(p.get("w")||"9548486659").replace(/\D/g,"").slice(-10);
-  const lim=parseInt(p.get("lim"))||0,wk=p.get("wk")==="1",wmText=p.get("wt")||studio||STUDIO_DEFAULT;
+  const lim=parseInt(p.get("lim"))||0,wk=p.get("wk")==="1",wmText=p.get("wt")||studio||STUDIO_DEFAULT,wmImgOpacity=clampOpacity(p.get("wio"),35),wmVideoOpacity=clampOpacity(p.get("wvo"),35),wmPos=normWmPos(p.get("wp"));
   document.title=customer+" — Jeetu Photo Studio Photo Selection";
   const selKey="wg_sel_"+cats.map(c=>c.f).join("_");
   const selected=new Set(loadJSON(selKey,[]));
@@ -1217,7 +1259,7 @@ function renderCustomerGallery(p){
   const reveal=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");reveal.unobserve(e.target)}}),{rootMargin:"120px"});
   function tile(f,idx){const key=f.ci+":"+f.id;const d=document.createElement("div");
     d.className="tile"+(selected.has(key)?" sel":"")+(isCover(f)?" is-cover":"");d.dataset.key=key;
-    const wm=wk?'<div class="wm">'+("<span>"+esc(wmText)+"</span>").repeat(6)+"</div>":"";
+    const wm=wk?watermarkHtml(wmText,f.video?wmVideoOpacity:wmImgOpacity,"",wmPos):"";
     d.innerHTML='<div class="ph"><img src="'+thumb(f.id,700)+'" alt="'+esc(f.cat)+' photo" loading="'+(idx<6?"eager":"lazy")+'" '+(idx<6?'fetchpriority="high" ':'')+'decoding="async" draggable="false">'+
       wm+(f.video?'<div class="play"><span><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></div>':"")+
       '<div class="shield"></div><span class="badge">✓ Selected</span>'+
@@ -1232,7 +1274,7 @@ function renderCustomerGallery(p){
     reveal.observe(d);return d}
   function selectedHeadHtml(){const cf=coverFile();const pi=progressInfo(selected.size,lim);
     let h='<div class="sel-head">';
-    if(cf)h+='<div class="cover-hero"><img src="'+thumb(cf.id,1000)+'" alt="Album cover photo" draggable="false">'+
+    if(cf)h+='<div class="cover-hero"><div class="ph-wrap"><img src="'+thumb(cf.id,1000)+'" alt="Album cover photo" draggable="false">'+(wk?watermarkHtml(wmText,cf.video?wmVideoOpacity:wmImgOpacity,"wm-lg",wmPos):"")+'</div>'+
       '<div class="ch-label">★ Album Cover</div><div style="color:#8a6558;font-size:.92rem">'+esc(cf.cat)+'</div></div>';
     else if(selected.size)h+='<p style="color:var(--muted);margin-bottom:6px">To choose an album cover, tap <b>★</b> on any selected photo.</p>';
     h+='<div class="sel-prog"><div class="prog-in"><span class="prog-text" id="selProgText">'+esc(pi.text)+'</span>'+
@@ -1294,8 +1336,10 @@ function renderCustomerGallery(p){
     stopLbVideo();
     $("#lbFrame").innerHTML=f.video?
       '<div class="lb-video"><div class="lb-video-msg" id="lbVideoMsg"><div class="spin"></div><div>Loading video…</div></div>'+
-      '<iframe id="lbVideoFrame" src="https://drive.google.com/file/d/'+encodeURIComponent(f.id)+'/preview" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Video preview"></iframe></div>':
-      '<img src="'+thumb(f.id,1400)+'" alt="'+esc(f.cat)+' photo" draggable="false">';
+      '<iframe id="lbVideoFrame" src="https://drive.google.com/file/d/'+encodeURIComponent(f.id)+'/preview" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Video preview"></iframe>'+
+      (wk?watermarkHtml(wmText,wmVideoOpacity,"wm-lg",wmPos):"")+
+      '<div class="lb-video-top" aria-hidden="true">'+logoImg("")+'<span>Jeetu Photo Studio</span></div></div>':
+      '<div class="lb-img-wrap"><img src="'+thumb(f.id,1400)+'" alt="'+esc(f.cat)+' photo" draggable="false">'+(wk?watermarkHtml(wmText,wmImgOpacity,"wm-lg",wmPos):"")+'</div>';
     if(f.video){const fr=$("#lbVideoFrame"),msg=$("#lbVideoMsg");let loaded=false;
       fr.onload=()=>{loaded=true;if(lbVideoTimer){clearTimeout(lbVideoTimer);lbVideoTimer=null}if(msg)msg.classList.add("hidden")};
       lbVideoTimer=setTimeout(()=>{if(loaded||!document.body.contains(fr))return;
