@@ -261,6 +261,59 @@ body.protected #app{filter:blur(18px);pointer-events:none}
 .protect-card h2{font-size:2rem;margin-bottom:8px;color:#ffe9bd}
 .protect-card p{color:#f3e3c2;line-height:1.5}
 .tile,.lb-frame,.lb-img-wrap,.lb-video-wrap{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+
+/* ---------- 3D ALBUM ADMIN ---------- */
+.drop-zone{border:2px dashed var(--gold);border-radius:8px;padding:22px;text-align:center;color:var(--muted);background:rgba(255,253,247,.6);cursor:pointer;transition:.2s}
+.drop-zone:hover,.drop-zone.drag{background:#fff6df;border-color:var(--accent);color:var(--deep)}
+.drop-zone b{color:var(--deep)}
+.drop-zone img{max-height:180px;max-width:100%;border-radius:6px;box-shadow:0 10px 26px rgba(80,50,10,.22);display:block;margin:0 auto 10px}
+.sheet-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px;margin-top:14px}
+.sheet-item{background:#fffdf7;border:1px solid var(--line);border-radius:6px;padding:7px;text-align:center;box-shadow:0 6px 16px rgba(80,50,10,.10)}
+.sheet-item img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:3px;display:block;background:#eadfc6}
+.sheet-item .sn{font-size:.82rem;color:var(--muted);margin:7px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-item .sbtns{display:flex;gap:5px;justify-content:center}
+.sheet-item .sbtns button{flex:1;border:1px solid var(--line);background:none;border-radius:4px;min-height:36px;color:var(--deep);font-weight:700}
+.sheet-item .sbtns button:disabled{opacity:.35}
+.up-row{display:flex;align-items:center;gap:12px;margin:9px 0;font-size:.94rem}
+.up-row .un{flex:0 0 190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--deep);font-weight:600}
+.up-track{flex:1;height:11px;border-radius:999px;background:rgba(140,110,60,.22);overflow:hidden;border:1px solid var(--gold)}
+.up-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--accent));transition:width .25s}
+.up-st{flex:0 0 86px;text-align:right;color:var(--muted);font-weight:600}
+@media(max-width:640px){.up-row .un{flex-basis:110px}}
+/* ---------- 3D ALBUM VIEWER ---------- */
+.album-body{background:radial-gradient(1100px 620px at 50% -8%,#5a2430 0%,#2a0e13 55%,#19070b 100%);min-height:100vh;color:#f7e8d0}
+.album-head{text-align:center;padding:26px 18px 4px;animation:rise .7s ease both}
+.album-head .fn-label{color:#d9a93f}
+.album-head h1{font-size:clamp(2.4rem,8vw,4.2rem);color:#ffe9bd;line-height:1.02}
+.album-head .cust-name{color:#d8b98a}
+.album-stage{display:flex;align-items:center;justify-content:center;gap:8px;padding:20px 8px 8px;perspective:2200px}
+.book{position:relative;width:min(92vw,560px);aspect-ratio:3/4;max-height:72vh;transition:width .5s ease;filter:drop-shadow(0 34px 55px rgba(0,0,0,.62))}
+.book.spread{width:min(96vw,1020px);aspect-ratio:3/2}
+.book-page{position:absolute;inset:0;border-radius:5px 10px 10px 5px;overflow:hidden;background:#fffdf7;box-shadow:inset 0 0 0 1px rgba(185,138,47,.65),inset 14px 0 28px -12px rgba(60,30,5,.55)}
+.book.spread .book-page{border-radius:8px}
+.book-page img{width:100%;height:100%;object-fit:cover;display:block;-webkit-touch-callout:none;user-select:none;-webkit-user-drag:none}
+.book.spread .book-page:before{content:"";position:absolute;top:0;bottom:0;left:50%;width:44px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(50,25,5,.34),rgba(255,246,220,.20),rgba(50,25,5,.34),transparent);z-index:2;pointer-events:none}
+.book-page:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(255,255,255,.14),transparent 38%,transparent 72%,rgba(60,30,5,.16));z-index:2;pointer-events:none}
+.flip-page{position:absolute;inset:0;z-index:8;border-radius:5px 10px 10px 5px;overflow:hidden;background:#fffdf7;backface-visibility:hidden;will-change:transform;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.flip-page img{width:100%;height:100%;object-fit:cover;display:block}
+.flip-page:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,20,5,.42),rgba(255,246,220,.10) 45%,rgba(40,20,5,.30))}
+.flip-next{transform-origin:left center;animation:flipNext .92s cubic-bezier(.32,.72,.24,1) both}
+.flip-prev{transform-origin:right center;animation:flipPrev .92s cubic-bezier(.32,.72,.24,1) both}
+@keyframes flipNext{0%{transform:rotateY(0);box-shadow:0 18px 44px rgba(0,0,0,.5)}50%{box-shadow:-30px 14px 34px rgba(0,0,0,.42)}100%{transform:rotateY(-178deg);box-shadow:0 18px 44px rgba(0,0,0,.5)}}
+@keyframes flipPrev{0%{transform:rotateY(0);box-shadow:0 18px 44px rgba(0,0,0,.5)}50%{box-shadow:30px 14px 34px rgba(0,0,0,.42)}100%{transform:rotateY(178deg);box-shadow:0 18px 44px rgba(0,0,0,.5)}}
+.album-nav{width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:1px solid rgba(217,169,63,.75);background:rgba(61,22,32,.82);color:#ffe9bd;font-size:1.55rem;z-index:10}
+.album-nav:disabled{opacity:.32}
+.album-controls{max-width:760px;margin:10px auto 0;padding:0 16px 46px;text-align:center}
+.album-progress{height:7px;border-radius:999px;background:rgba(217,169,63,.22);overflow:hidden;margin:14px 0 16px}
+.album-progress div{height:100%;width:0;background:linear-gradient(90deg,#b98a2f,#ffe9bd);border-radius:999px}
+.album-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+.album-btns .btn{min-height:50px}
+.album-count{color:#d8b98a;letter-spacing:.14em;margin-top:14px;font-size:.94rem}
+.album-vol{display:flex;align-items:center;gap:8px;color:#d8b98a;font-weight:600}
+.album-vol input{accent-color:#d9a93f;width:96px}
+.book:fullscreen{width:100vw;height:100vh;max-height:none;background:#19070b;display:flex;align-items:center;justify-content:center}
+.book:fullscreen .book-page,.book:fullscreen .flip-page{inset:auto;width:min(96vw,1100px);height:min(94vh,760px)}
+
 @media print{#app,.bar,.lb{display:none!important}body{background:#fff}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.tile{opacity:1;transform:none}}
 </style>
@@ -378,19 +431,27 @@ function buildSubmission(o){
       music:c.m||c.music||"",musicVolume:clampVolume(c.mv!=null?c.mv:c.musicVolume,25)})),
     total:categories.reduce((a,c)=>a+c.count,0),categories:categories,
     selectedFiles:categories.flatMap(c=>c.items)}}
-function galleryConfig(g){return{cats:g.cats,customer:g.customer,studio:g.studio||"",
+function galleryConfig(g){const cfg={type:g.type||"gallery",cats:g.cats||[],customer:g.customer,studio:g.studio||"",
   whatsapp:g.wa||"",limit:g.lim||0,pinHash:g.pin?pinHash(g.pin):"",
-  wm:g.wk?1:0,wmText:g.wmText||"",wmImgOpacity:clampOpacity(g.wmImgOpacity,35),wmVideoOpacity:clampOpacity(g.wmVideoOpacity,35),wmPos:normWmPos(g.wmPos),wmCustomer:g.wmCustomer===false?0:1,expiresAt:g.expiresAt||null,closed:!!g.closed}}
+  wm:g.wk?1:0,wmText:g.wmText||"",wmImgOpacity:clampOpacity(g.wmImgOpacity,35),wmVideoOpacity:clampOpacity(g.wmVideoOpacity,35),wmPos:normWmPos(g.wmPos),wmCustomer:g.wmCustomer===false?0:1,expiresAt:g.expiresAt||null,closed:!!g.closed};
+  if(g.type==="album"){cfg.album={front:g.album.front||"",back:g.album.back||"",sheets:g.album.sheets||[],
+    music:g.album.music||"",musicVol:clampVolume(g.album.musicVol,25),folderId:g.album.folderId||""}}
+  return cfg}
+function isAlbumConfig(cfg){return !!(cfg&&cfg.type==="album"&&cfg.album&&(cfg.album.front||(cfg.album.sheets||[]).length))}
+function albumPages(album){const pages=[];if(album&&album.front)pages.push({id:album.front,kind:"front"});
+  ((album&&album.sheets)||[]).forEach(id=>pages.push({id:id,kind:"sheet"}));
+  if(album&&album.back)pages.push({id:album.back,kind:"back"});return pages}
 function configToParams(cfg,code){const q=new URLSearchParams();
   if(code)q.set("code",code);if(isClosedConfig(cfg))q.set("closed","1");
   q.set("cats",JSON.stringify(cfg.cats||[]));q.set("c",cfg.customer||"Customer");
+  if(isAlbumConfig(cfg)){q.set("type","album");q.set("album",JSON.stringify(cfg.album))}
   if(cfg.studio)q.set("st",cfg.studio);if(cfg.whatsapp)q.set("w",cfg.whatsapp);
   if(cfg.limit)q.set("lim",cfg.limit);q.set("wk",cfg.wm?"1":"0");
   if(cfg.wm&&cfg.wmText)q.set("wt",cfg.wmText);
   if(cfg.wm){q.set("wio",clampOpacity(cfg.wmImgOpacity,35));q.set("wvo",clampOpacity(cfg.wmVideoOpacity,35));q.set("wp",normWmPos(cfg.wmPos));q.set("wcn",cfg.wmCustomer===0?"0":"1")}
   if(cfg.pinHash)q.set("ph",cfg.pinHash);
   if(cfg.expiresAt)q.set("exp",cfg.expiresAt);return q}
-function waShareText(customer,link,pin,expiresAt){return "Hello "+customer+", your wedding photo gallery from Jeetu Photo Studio is ready. Please open this link and select your favourite photos:\n"+link+(pin?"\n\nGallery PIN: "+pin:"")+(expiresAt?"\n\nThis link is valid until "+fmtExpiry(expiresAt)+". Please select your photos in time.":"")+"\n\n— Jeetu Photo Studio"}
+function waShareText(customer,link,pin,expiresAt,isAlbum){return "Hello "+customer+(isAlbum?", your 3D wedding album from Jeetu Photo Studio is ready. Please open this link and enjoy your album:\n":", your wedding photo gallery from Jeetu Photo Studio is ready. Please open this link and select your favourite photos:\n")+link+(pin?"\n\nGallery PIN: "+pin:"")+(expiresAt?"\n\nThis link is valid until "+fmtExpiry(expiresAt)+". Please open it in time.":"")+"\n\n— Jeetu Photo Studio"}
 function submissionTxt(sub){const lines=[];
   lines.push("Photo Selection — "+galleryNameOf(sub)+" gallery");
   if(sub.customer&&normName(sub.customer)!==normName(galleryNameOf(sub)))lines.push("Customer: "+sub.customer);
@@ -425,6 +486,7 @@ function codeGs(adminKey){return [
 "const SUB_FOLDER = 'Submissions';",
 "const GAL_FOLDER = 'Galleries';",
 "const SEL_FOLDER = 'Selected Clients';",
+"const ALBUM_FOLDER = 'Albums';",
 "const LEGACY_SUB_FOLDER = 'Photo Selection Submissions';",
 "const LEGACY_GAL_FOLDER = 'Photo Selection Galleries';",
 "",
@@ -446,6 +508,7 @@ function codeGs(adminKey){return [
 "    if (sub && sub.action === 'updateGallery') return updateGallery_(sub);",
 "    if (sub && sub.action === 'closeGallery') return closeGallery_(sub);",
 "    if (sub && sub.action === 'copySelected') return copySelected_(sub);",
+"    if (sub && sub.action === 'uploadFile') return uploadFile_(sub);",
 "    if (!sub || !Array.isArray(sub.categories)) throw new Error('Invalid data');",
 "    sub.id = String(Date.now());",
 "    if (!sub.submittedAt) sub.submittedAt = new Date().toISOString();",
@@ -507,7 +570,7 @@ function codeGs(adminKey){return [
 "  var main = getMainFolder_();",
 "  var folder = resolveSubFolder_(main, name, legacyName);",
 "  props.setProperty('wg_sub_' + name, folder.getId());",
-"  [[SUB_FOLDER, LEGACY_SUB_FOLDER], [GAL_FOLDER, LEGACY_GAL_FOLDER], [SEL_FOLDER, null]].forEach(function(pair) {",
+"  [[SUB_FOLDER, LEGACY_SUB_FOLDER], [GAL_FOLDER, LEGACY_GAL_FOLDER], [SEL_FOLDER, null], [ALBUM_FOLDER, null]].forEach(function(pair) {",
 "    if (pair[0] === name) return;",
 "    if (folderById_(props.getProperty('wg_sub_' + pair[0]))) return;",
 "    props.setProperty('wg_sub_' + pair[0], resolveSubFolder_(main, pair[0], pair[1]).getId());",
@@ -523,7 +586,7 @@ function codeGs(adminKey){return [
 "  if (!body || body.key !== ADMIN_KEY) return jsonOut_({ok:false, error:'Invalid key'});",
 "  var code = String(body.code || '');",
 "  if (!/^[a-z0-9]{4,12}$/.test(code)) return jsonOut_({ok:false, error:'Invalid code'});",
-"  if (!body.config || !Array.isArray(body.config.cats) || !body.config.cats.length) return jsonOut_({ok:false, error:'Invalid gallery data'});",
+"  if (!body.config || !((Array.isArray(body.config.cats) && body.config.cats.length) || (body.config.type === 'album' && body.config.album && (body.config.album.front || (body.config.album.sheets||[]).length)))) return jsonOut_({ok:false, error:'Invalid gallery data'});",
 "  var folder = galFolder_();",
 "  var name = code + '.json';",
 "  var it = folder.getFilesByName(name);",
@@ -544,7 +607,7 @@ function codeGs(adminKey){return [
 "  var config;",
 "  try { config = JSON.parse(file.getBlob().getDataAsString()); }",
 "  catch (err) { return jsonOut_({ok:false, error:'Gallery data is damaged'}); }",
-"  if (body.config && Array.isArray(body.config.cats) && body.config.cats.length) config = body.config;",
+"  if (body.config && ((Array.isArray(body.config.cats) && body.config.cats.length) || body.config.type === 'album')) config = body.config;",
 "  if ('expiresAt' in body) config.expiresAt = body.expiresAt || null;",
 "  if ('closed' in body) { config.closed = !!body.closed; if (!config.closed) delete config.submittedAt; }",
 "  file.setContent(JSON.stringify(config));",
@@ -659,6 +722,29 @@ function codeGs(adminKey){return [
 "  return jsonOut_({ok:true, folderUrl: root.getUrl(), folderName: root.getName(), mainFolderUrl: mainFolder.getUrl(), location: location, copied: copied, skipped: skipped, failed: failed});",
 "}",
 "",
+
+"function uploadFile_(body) {",
+"  if (!body || body.key !== ADMIN_KEY) return jsonOut_({ok:false, error:'Invalid key'});",
+"  var customer = String(body.customer || 'Customer').replace(/[^A-Za-z0-9 _-]/g,'').trim() || 'Customer';",
+"  var name = String(body.fileName || '').replace(/[^A-Za-z0-9 _.-]/g,'').trim();",
+"  var mime = String(body.mimeType || 'image/jpeg');",
+"  var data = String(body.dataBase64 || '');",
+"  if (!name || mime.indexOf('image/') !== 0 || !data) return jsonOut_({ok:false, error:'Invalid file'});",
+"  if (data.length > 22000000) return jsonOut_({ok:false, error:'File is too large (max about 15 MB)'});",
+"  var bytes;",
+"  try { bytes = Utilities.base64Decode(data); } catch (err) { return jsonOut_({ok:false, error:'File data could not be read'}); }",
+"  var albums = getSubFolder_(ALBUM_FOLDER, null);",
+"  var folder = folderIn_(albums, customer + ' Album');",
+"  try { folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (err) {}",
+"  var blob = Utilities.newBlob(bytes, mime, name);",
+"  var it = folder.getFilesByName(name);",
+"  var file;",
+"  if (it.hasNext()) { try { it.next().setTrashed(true); } catch (err) {} }",
+"  file = folder.createFile(blob);",
+"  try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (err) {}",
+"  return jsonOut_({ok:true, id:file.getId(), name:file.getName(), folderId:folder.getId(), folderUrl:folder.getUrl(), location: MAIN_FOLDER + ' / ' + ALBUM_FOLDER + ' / ' + folder.getName()});",
+"}",
+"",
 "function listFolder_(folderId) {",
 "  var cache = CacheService.getScriptCache();",
 "  var hit = cache.get('wg_folder_' + folderId);",
@@ -739,7 +825,7 @@ function renderAdmin(){
   const s=settings();
   $("#app").innerHTML=
   '<header class="admin-top"><div class="wrap"><div class="brand-wrap">'+logoImg("logo-admin")+'<div class="brand">Jeetu Photo Studio<small>PHOTO SELECTION ADMIN</small></div></div>'+
-  '<nav class="admin-nav"><button data-v="create" class="on">Create Gallery</button><button data-v="list">My Galleries</button><button data-v="subs">Submissions</button><button data-v="set">Settings</button></nav></div></header>'+
+  '<nav class="admin-nav"><button data-v="create" class="on">Create Gallery</button><button data-v="album">Create Album</button><button data-v="list">My Galleries</button><button data-v="subs">Submissions</button><button data-v="set">Settings</button></nav></div></header>'+
   '<main class="admin-main wrap">'+
   '<section id="v-create"><h1>Create Customer Gallery</h1><p class="lead">Enter the customer name, add the Drive folder link for each function, and send one single link to the customer. The customer will see only their gallery.</p>'+
   '<div class="card"><div class="grid2">'+
@@ -772,6 +858,38 @@ function renderAdmin(){
   '<a class="btn btn-wa" id="btnWa" target="_blank" rel="noopener">Send Link + PIN on WhatsApp</a>'+
   '<a class="btn btn-ghost" id="btnPrev" target="_blank" rel="noopener">Preview</a></div></div>'+
   '</div></section>'+
+
+  '<section id="v-album" class="hidden"><h1>Create 3D Album</h1><p class="lead">Upload the front cover, album sheets and back cover. They will be saved in your Google Drive, and the customer will get one short link to flip through the album like a real book.</p>' +
+  '<div class="card"><div class="grid2">' +
+  '<div class="field"><label class="f">Customer / Couple Name *</label><input type="text" id="aCustomer" placeholder="e.g. Rahul &amp; Priya"></div>' +
+  '<div class="field"><label class="f">Your WhatsApp Number</label><input type="tel" id="aWa" value="'+esc(s.wa)+'" placeholder="9548486659"></div></div>' +
+  '<div class="grid2"><div class="field"><label class="f">Front Cover *</label><div class="drop-zone" id="dzFront" tabindex="0"><b>Tap to upload front cover</b><br>or drag the image here</div><input type="file" id="aFront" accept="image/*" class="hidden"></div>' +
+  '<div class="field"><label class="f">Back Cover</label><div class="drop-zone" id="dzBack" tabindex="0"><b>Tap to upload back cover</b><br>or drag the image here</div><input type="file" id="aBack" accept="image/*" class="hidden"></div></div>' +
+  '<div class="field"><label class="f">Album Sheets * (20–50 sheets, in order)</label>' +
+  '<div class="drop-zone" id="dzSheets" tabindex="0"><b>Tap to upload album sheets</b><br>or drag all sheet images here — they will stay in the order you choose</div>' +
+  '<input type="file" id="aSheets" accept="image/*" multiple class="hidden"><div class="sheet-list" id="sheetList"></div>' +
+  '<p style="color:var(--muted);font-size:.92rem;margin-top:8px">Use the arrows to change the order. Panoramic sheets will open like a full spread.</p></div>' +
+  '<div class="grid2"><div class="field"><label class="f">Album PIN (send it with the link)</label><input type="text" id="aPin" inputmode="numeric" maxlength="6" value="'+randomPin()+'"></div>' +
+  '<div class="field"><label class="f">&nbsp;</label><button type="button" class="btn btn-ghost" id="btnAlbumPinGen" style="width:100%">Generate PIN</button></div></div>' +
+  '<div class="field"><label class="f">How long should this album stay live?</label><select id="aExpiry">' +
+  '<option value="1">1 hour</option><option value="6">6 hours</option><option value="24">24 hours</option>' +
+  '<option value="48">48 hours</option><option value="168">7 days</option>' +
+  '<option value="240" selected>10 days</option><option value="720">30 days</option>' +
+  '<option value="custom">Custom time</option><option value="forever">Forever — always live</option></select></div>' +
+  '<div class="grid2 hidden" id="aExpiryCustom"><div class="field"><label class="f">Duration</label><input type="number" id="aExpiryNum" min="1" placeholder="e.g. 3"></div>' +
+  '<div class="field"><label class="f">Unit</label><select id="aExpiryUnit"><option value="hours">Hours</option><option value="days">Days</option></select></div></div>' +
+  '<div class="cat-music" style="margin-bottom:16px"><input type="url" id="aMusic" placeholder="Background music link (optional — Drive audio or MP3 link)">' +
+  '<label>Volume</label><input type="range" id="aMusicVol" min="0" max="100" value="25" aria-label="Music volume"><output id="aMusicVolOut">25%</output></div>' +
+  '<div class="err" id="aErr"></div><div id="aProgress"></div>' +
+  '<button class="btn btn-main" id="btnCreateAlbum">Upload &amp; Create Album Link</button>' +
+  '<div class="success" id="aSuccess"><h2>3D Album Created</h2><p style="color:var(--muted);margin-top:6px">Send this one link to the customer — the album will open with the front cover, and pages will turn like a real book.</p>' +
+  '<p id="aSuccessExpiry" style="color:var(--deep);font-weight:700;margin-top:6px"></p>' +
+  '<div class="link-box"><input type="text" id="aSuccessLink" readonly></div>' +
+  '<div style="text-align:center;color:var(--muted)">Customer PIN</div><div class="pin-big" id="aSuccessPin"></div>' +
+  '<div class="btn-row"><button class="btn btn-gold" id="btnAlbumCopy">Copy Link</button><button class="btn btn-ghost" id="btnAlbumCopyPin">Copy PIN</button>' +
+  '<a class="btn btn-wa" id="btnAlbumWa" target="_blank" rel="noopener">Send Link + PIN on WhatsApp</a>' +
+  '<a class="btn btn-ghost" id="btnAlbumPrev" target="_blank" rel="noopener">Preview</a></div></div>' +
+  '</div></section>' +
   '<section id="v-list" class="hidden"><h1>My Galleries</h1><p class="lead">All the galleries you have created. You can copy any link again and send it to the customer.</p><div id="galList"></div></section>'+
   '<section id="v-subs" class="hidden"><h1>Submissions</h1><p class="lead">Customer selections submitted from the gallery will appear here, with photo names grouped by folder. Download the TXT file to use it while making the album.</p><div id="subList"><div class="msg"><div class="spin"></div>Loading submissions…</div></div></section>'+
   '<section id="v-set" class="hidden"><h1>Settings</h1><p class="lead">Fill these in once — they will be applied to every gallery automatically.</p>'+
@@ -809,7 +927,7 @@ function renderAdmin(){
     const r=catRow(n,"");$("#catRows").appendChild(r);r.querySelector(n?".cat-link":".cat-name").focus()});
   $$(".admin-nav button").forEach(b=>b.onclick=()=>{
     $$(".admin-nav button").forEach(x=>x.classList.toggle("on",x===b));
-    ["create","list","subs","set"].forEach(v=>$("#v-"+v).classList.toggle("hidden",v!==b.dataset.v));
+    ["create","album","list","subs","set"].forEach(v=>$("#v-"+v).classList.toggle("hidden",v!==b.dataset.v));
     if(b.dataset.v==="list")renderGalleries();if(b.dataset.v==="subs")renderSubmissions()});
   const paintWmPreview=()=>{const on=$("#sWm").checked,txt=($("#sWmText").value.trim()||STUDIO_DEFAULT)+($("#sWmCustomer").checked?" \u2022 Customer Name":"");
     const io=clampOpacity($("#sWmImgOpacity").value,35),vo=clampOpacity($("#sWmVideoOpacity").value,35);
@@ -820,6 +938,115 @@ function renderAdmin(){
     studio:$("#sStudio").value.trim(),wa:$("#sWa").value.replace(/\D/g,"").slice(-10),
     wm:$("#sWm").checked,wmText:$("#sWmText").value.trim(),wmImgOpacity:clampOpacity($("#sWmImgOpacity").value,35),wmVideoOpacity:clampOpacity($("#sWmVideoOpacity").value,35),wmPos:normWmPos($("#sWmPos").value),wmCustomer:$("#sWmCustomer").checked}));
     $("#fStudio").value=$("#sStudio").value.trim();$("#fWa").value=$("#sWa").value.trim();toast("Settings saved")};
+
+  /* ---- 3D Album admin ---- */
+  const albumState={front:null,back:null,sheets:[]};
+  const extOf=f=>{const m=/\.([A-Za-z0-9]{2,5})$/.exec(f.name||"");return m?"."+m[1].toLowerCase():(f.type==="image/png"?".png":".jpg")};
+  const paintCover=(dz,file,label)=>{if(!file){dz.innerHTML="<b>Tap to upload "+label+"</b><br>or drag the image here";return}
+    dz.innerHTML='<img alt=""><b>'+esc(file.name)+'</b><br>Tap to change';dz.querySelector("img").src=URL.createObjectURL(file)};
+  const paintSheets=()=>{const box=$("#sheetList");box.innerHTML="";
+    albumState.sheets.forEach((f,i)=>{const d=document.createElement("div");d.className="sheet-item";
+      d.innerHTML='<img alt=""><div class="sn">'+(i+1)+". "+esc(f.name)+'</div><div class="sbtns">'+
+      '<button type="button" data-m="-1" '+(i===0?"disabled":"")+'>↑</button>'+
+      '<button type="button" data-m="1" '+(i===albumState.sheets.length-1?"disabled":"")+'>↓</button>'+
+      '<button type="button" data-m="0" style="color:#a33">✕</button></div>';
+      d.querySelector("img").src=URL.createObjectURL(f);
+      d.querySelectorAll("button").forEach(b=>b.onclick=()=>{const m=parseInt(b.dataset.m);
+        if(m===0)albumState.sheets.splice(i,1);
+        else{const j=i+m;const t=albumState.sheets[j];albumState.sheets[j]=albumState.sheets[i];albumState.sheets[i]=t}
+        paintSheets()});
+      box.appendChild(d)})};
+  const wireDrop=(dzId,inputId,onFiles)=>{const dz=$(dzId),inp=$(inputId);
+    dz.onclick=()=>inp.click();dz.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();inp.click()}};
+    inp.onchange=()=>{onFiles([...inp.files]);inp.value=""};
+    ["dragover","dragenter"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("drag")}));
+    ["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove("drag")}));
+    dz.addEventListener("drop",e=>onFiles([...e.dataTransfer.files].filter(f=>f.type.startsWith("image/"))))};
+  wireDrop("#dzFront","#aFront",fs=>{if(fs[0]){albumState.front=fs[0];paintCover($("#dzFront"),fs[0],"front cover")}});
+  wireDrop("#dzBack","#aBack",fs=>{if(fs[0]){albumState.back=fs[0];paintCover($("#dzBack"),fs[0],"back cover")}});
+  wireDrop("#dzSheets","#aSheets",fs=>{albumState.sheets.push(...fs);paintSheets();
+    if(fs.length)toast(albumState.sheets.length+" album sheets ready")});
+  $("#btnAlbumPinGen").onclick=()=>{$("#aPin").value=randomPin();toast("New PIN generated")};
+  $("#aExpiry").onchange=e=>{$("#aExpiryCustom").classList.toggle("hidden",e.target.value!=="custom")};
+  $("#aMusicVol").oninput=e=>{$("#aMusicVolOut").textContent=e.target.value+"%"};
+  const fileToBase64=file=>new Promise((res,rej)=>{
+    const finish=blob=>{const r=new FileReader();
+      r.onload=()=>res({data:String(r.result).split(",")[1],mime:blob.type||"image/jpeg"});
+      r.onerror=rej;r.readAsDataURL(blob)};
+    if(file.size<=6*1024*1024){finish(file);return}
+    const img=new Image();const url=URL.createObjectURL(file);
+    img.onload=()=>{const scale=Math.min(1,2600/Math.max(img.naturalWidth,img.naturalHeight));
+      const c=document.createElement("canvas");
+      c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+      c.toBlob(b=>b?finish(b):finish(file),"image/jpeg",.86)};
+    img.onerror=()=>{URL.revokeObjectURL(url);finish(file)};img.src=url});
+  const uploadOne=(customer,fileName,file,onPct)=>fileToBase64(file).then(({data,mime})=>new Promise((res,rej)=>{
+    const xhr=new XMLHttpRequest();xhr.open("POST",SCRIPT_URL,true);
+    xhr.setRequestHeader("Content-Type","text/plain;charset=utf-8");
+    xhr.upload.onprogress=e=>{if(e.lengthComputable)onPct(Math.round(e.loaded/e.total*100))};
+    xhr.onload=()=>{try{const d=JSON.parse(xhr.responseText);
+      if(d&&d.ok){onPct(100);res(d)}else rej(new Error((d&&d.error)||"Upload failed"))}
+      catch(e){rej(new Error("Upload failed"))}};
+    xhr.onerror=()=>rej(new Error("Network error during upload"));
+    xhr.send(JSON.stringify({action:"uploadFile",key:adminKey(),customer:customer,
+      fileName:fileName,mimeType:mime,dataBase64:data}))}));
+  $("#btnCreateAlbum").onclick=async()=>{
+    const err=$("#aErr");err.style.display="none";
+    const customer=$("#aCustomer").value.trim(),pin=$("#aPin").value.trim();
+    const expiresAt=expiryFromPreset($("#aExpiry").value,$("#aExpiryNum").value,$("#aExpiryUnit").value);
+    const musicLink=$("#aMusic").value.trim(),music=musicUrlFrom(musicLink);
+    let bad="";
+    if(!customer)bad="Please enter the customer name.";
+    else if(!albumState.front)bad="Please upload the front cover.";
+    else if(!albumState.sheets.length)bad="Please upload the album sheets.";
+    else if(albumState.sheets.length>60)bad="Please keep the album to 60 sheets or fewer.";
+    else if(pin&&!/^\d{4,6}$/.test(pin))bad="PIN must be 4 to 6 digits, or leave it empty.";
+    else if(expiresAt===undefined)bad="Please choose a valid album duration — enter a number for custom time.";
+    else if(musicLink&&!music)bad="The music link is not valid — please paste a Drive audio file link or an MP3 link.";
+    else if([albumState.front,albumState.back,...albumState.sheets].filter(Boolean).some(f=>f.size>15*1024*1024))
+      bad="One image is larger than 15 MB. Please use a smaller JPG/PNG export of that sheet.";
+    if(bad){err.textContent=bad;err.style.display="block";err.scrollIntoView({behavior:"smooth",block:"center"});return}
+    const btn=$("#btnCreateAlbum");btn.disabled=true;btn.textContent="Uploading to your Google Drive…";
+    const jobs=[{label:"Front cover",name:"00-front-cover"+extOf(albumState.front),file:albumState.front}];
+    albumState.sheets.forEach((f,i)=>jobs.push({label:"Sheet "+(i+1),
+      name:String(i+1).padStart(2,"0")+"-sheet"+extOf(f),file:f}));
+    if(albumState.back)jobs.push({label:"Back cover",name:"99-back-cover"+extOf(albumState.back),file:albumState.back});
+    const prog=$("#aProgress");prog.innerHTML=jobs.map((j,i)=>
+      '<div class="up-row"><div class="un">'+esc(j.label)+'</div><div class="up-track"><div class="up-fill" id="upFill'+i+'"></div></div><div class="up-st" id="upSt'+i+'">Waiting</div></div>').join("");
+    try{
+      const ids=[];
+      for(let i=0;i<jobs.length;i++){
+        $("#upSt"+i).textContent="Uploading";
+        const d=await uploadOne(customer,jobs[i].name,jobs[i].file,pct=>{
+          $("#upFill"+i).style.width=pct+"%";$("#upSt"+i).textContent=pct+"%"});
+        $("#upSt"+i).textContent="Done ✓";ids.push(d)}
+      const st=settings();
+      const g={id:Date.now(),type:"album",customer:customer,studio:st.studio,
+        wa:$("#aWa").value.replace(/\D/g,"").slice(-10),lim:0,cats:[],
+        wk:st.wm,wmText:st.wmText,wmImgOpacity:st.wmImgOpacity,wmVideoOpacity:st.wmVideoOpacity,
+        wmPos:st.wmPos,wmCustomer:st.wmCustomer,pin:pin,expiresAt:expiresAt,created:new Date().toISOString(),
+        album:{front:ids[0].id,back:albumState.back?ids[ids.length-1].id:"",
+          sheets:ids.slice(1,albumState.back?ids.length-1:ids.length).map(d=>d.id),
+          music:music,musicVol:clampVolume($("#aMusicVol").value,25),folderId:ids[0].folderId||""}};
+      const existing=loadJSON(LS_GAL,[]);
+      do{g.code=shortCode()}while(existing.some(x=>x.code===g.code));
+      await postJson({action:"saveGallery",key:adminKey(),code:g.code,config:galleryConfig(g)},1);
+      const all=loadJSON(LS_GAL,[]);all.unshift(g);localStorage.setItem(LS_GAL,JSON.stringify(all));
+      const link=buildLink(g);
+      $("#aSuccessLink").value=link;$("#aSuccessPin").textContent=g.pin||"—";
+      $("#aSuccessExpiry").textContent="⏳ "+validityText(g.expiresAt);
+      $("#btnAlbumWa").href="https://wa.me/?text="+encodeURIComponent(waShareText(customer,link,g.pin,g.expiresAt,true));
+      $("#btnAlbumPrev").href=link;
+      $("#btnAlbumCopy").onclick=()=>copyText(link,"Album link copied — now send it to the customer on WhatsApp");
+      $("#btnAlbumCopyPin").onclick=()=>copyText(g.pin||"","PIN copied");
+      const sc=$("#aSuccess");sc.style.display="block";sc.scrollIntoView({behavior:"smooth"});
+      toast("3D album created");
+    }catch(e){
+      err.textContent="Upload could not finish: "+e.message+". Please deploy the new code from Settings → One-Time Update first, then try again — already uploaded sheets stay in your Drive album folder.";
+      err.style.display="block";err.scrollIntoView({behavior:"smooth",block:"center"});
+    }
+    btn.disabled=false;btn.textContent="Upload & Create Album Link"};
   $("#btnCreate").onclick=()=>{
     const err=$("#fErr");err.style.display="none";
     const customer=$("#fCustomer").value.trim();
@@ -872,7 +1099,7 @@ function renderAdmin(){
       toast("Gallery created")})};
 }
 function expStatusHtml(g){
-  if(g.closed)return '<div class="exp-status expired">🔴 Closed — selection has been submitted and the link is closed. Extend the time below to reopen it.</div>';
+  if(g.closed)return '<div class="exp-status expired">🔴 Closed — this link is closed. Extend the time below to reopen it.</div>';
   if(!g.expiresAt)return '<div class="exp-status forever">♾️ Forever — always live</div>';
   if(isExpired(g.expiresAt))return '<div class="exp-status expired">🔴 Expired — this link has expired ('+esc(fmtExpiry(g.expiresAt))+')</div>';
   return '<div class="exp-status live">🟢 Live — '+esc(remainingText(g.expiresAt))+' ('+esc(fmtExpiry(g.expiresAt))+')</div>'}
@@ -893,14 +1120,14 @@ function renderGalleries(){
   box.innerHTML="";
   all.forEach(g=>{const link=buildLink(g);const d=document.createElement("div");d.className="gal-card";
     d.innerHTML="<h3>"+esc(g.customer)+'</h3><div class="gal-meta">'+new Date(g.created).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+(g.lim?" · Limit "+g.lim+" photos":"")+"</div>"+
-    g.cats.map(c=>'<span class="tag">'+esc(c.n)+"</span>").join("")+(g.pin?'<div style="margin:8px 0;font-weight:600;color:var(--deep)">PIN: '+esc(g.pin)+"</div>":"")+
+    (g.type==="album"?'<span class="tag">📖 3D Album · '+(((g.album||{}).sheets||[]).length)+' sheets</span>':(g.cats||[]).map(c=>'<span class="tag">'+esc(c.n)+"</span>").join(""))+(g.pin?'<div style="margin:8px 0;font-weight:600;color:var(--deep)">PIN: '+esc(g.pin)+"</div>":"")+
     '<div class="exp-wrap">'+expStatusHtml(g)+'</div>'+
-    '<div class="gal-meta sub-count">Submissions: …</div>'+
+    (g.type==="album"?'':'<div class="gal-meta sub-count">Submissions: …</div>')+
     '<div class="link-box"><input type="text" readonly value="'+esc(link)+'"></div>'+
     '<div class="btn-row"><button class="btn btn-gold btn-sm act-copy">Copy Link</button>'+
-    '<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(waShareText(g.customer,link,g.pin,g.expiresAt))+'">Send Link + PIN on WhatsApp</a>'+
+    '<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(waShareText(g.customer,link,g.pin,g.expiresAt,g.type==="album"))+'">Send Link + PIN on WhatsApp</a>'+
     '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="'+esc(link)+'">Preview</a>'+
-    '<button class="btn btn-ghost btn-sm act-subs">View Submissions</button>'+
+    (g.type==="album"?'':'<button class="btn btn-ghost btn-sm act-subs">View Submissions</button>')+
     '<button class="btn btn-ghost btn-sm act-del" style="color:#a33">Delete</button></div>'+
     '<div class="renew-row"><span style="color:var(--muted);font-size:.92rem;font-weight:600">Extend time:</span>'+
     '<button class="btn btn-ghost btn-sm act-ren" data-add="1">+1 Day</button>'+
@@ -917,9 +1144,9 @@ function renderGalleries(){
     d.querySelector(".act-setexp").onclick=()=>{const v=d.querySelector(".ren-when").value;
       if(!v){toast("Please choose a date and time first");return}
       setGalleryExpiry(g,new Date(v).toISOString())};
-    d.querySelector(".act-subs").onclick=()=>{pendingSubFocus=normName(g.customer);
+    const subsBtn=d.querySelector(".act-subs");if(subsBtn)subsBtn.onclick=()=>{pendingSubFocus=normName(g.customer);
       document.querySelector('.admin-nav button[data-v="subs"]').click()};
-    fetchSubmissions().then(list=>{const el=d.querySelector(".sub-count");
+    if(g.type!=="album")fetchSubmissions().then(list=>{const el=d.querySelector(".sub-count");
       if(el)el.textContent="Submissions: "+countForGallery(list,g.customer)})
       .catch(()=>{const el=d.querySelector(".sub-count");if(el)el.textContent="Submissions: —"});
     if(g.code)jsonpUrl(SCRIPT_URL+"?action=gallery&code="+encodeURIComponent(g.code)).then(r=>{
@@ -1081,10 +1308,10 @@ function renderExpired(p){
   const theme=themeKey(cats.length?cats[0].n:"Wedding");
   document.body.dataset.theme=theme;document.title=customer+" — Jeetu Photo Studio Photo Selection";
   $("#app").innerHTML='<div class="toran">'+toranSVG(theme)+'</div><div class="lock"><div class="lock-card">'+
-  logoImg("logo-lock")+'<div class="fn-label">Photo Selection Gallery</div><h1>'+esc(customer)+'</h1>'+
+  logoImg("logo-lock")+'<div class="fn-label">'+(p.get("type")==="album"?"3D Wedding Album":"Photo Selection Gallery")+'</div><h1>'+esc(customer)+'</h1>'+
   '<div class="cust-name">'+esc(studio)+'</div><div class="rule"><span></span></div>'+
   '<p style="color:var(--deep);font-weight:700;font-size:1.1rem">This gallery link has expired</p>'+
-  '<p style="color:var(--muted);margin-top:6px">To select your photos, please ask the photographer to extend the time — the same link will work again.</p>'+
+  '<p style="color:var(--muted);margin-top:6px">Please ask the photographer to extend the time — the same link will work again.</p>'+
   '<div class="btn-row" style="justify-content:center;margin-top:20px"><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/91'+wa+'?text='+
   encodeURIComponent("Hello, I am "+customer+". My photo selection gallery link has expired. Please extend the time.")+
   '">Message Photographer on WhatsApp</a></div></div></div>'}
@@ -1095,10 +1322,10 @@ function renderClosed(p){
   const theme=themeKey(cats.length?cats[0].n:"Wedding");
   document.body.dataset.theme=theme;document.title=customer+" — Jeetu Photo Studio Photo Selection";
   $("#app").innerHTML='<div class="toran">'+toranSVG(theme)+'</div><div class="lock"><div class="lock-card">'+
-  logoImg("logo-lock")+'<div class="fn-label">Photo Selection Gallery</div><h1>'+esc(customer)+'</h1>'+
+  logoImg("logo-lock")+'<div class="fn-label">'+(p.get("type")==="album"?"3D Wedding Album":"Photo Selection Gallery")+'</div><h1>'+esc(customer)+'</h1>'+
   '<div class="cust-name">'+esc(studio)+'</div><div class="rule"><span></span></div>'+
   '<p style="color:#145c2e;font-weight:700;font-size:1.15rem">✓ Selection already submitted</p>'+
-  '<p style="color:var(--muted);margin-top:8px">This gallery link is now closed because your selection has been received. If you would like to change anything, please contact the photographer — they will reopen the link for you.</p>'+
+  '<p style="color:var(--muted);margin-top:8px">This link is now closed. Please contact the photographer — they will reopen it for you.</p>'+
   '<div class="btn-row" style="justify-content:center;margin-top:20px"><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/91'+wa+'?text='+
   encodeURIComponent("Hello, I am "+customer+". I have submitted my photo selection. I would like to make a change, please reopen the gallery link.")+
   '">Message Photographer on WhatsApp</a></div></div></div>'}
@@ -1106,27 +1333,31 @@ function submittedKey(p){const code=p.get("code");
   if(code)return "wg_submitted_"+code;
   let cats=[];try{cats=JSON.parse(p.get("cats")||"[]")}catch(e){}
   return "wg_submitted_"+cats.map(c=>c.f).join("_")}
+function renderCustomerContent(p){
+  if(p.get("type")==="album")renderAlbumViewer(p);else renderCustomerGallery(p)}
 function renderCustomer(p){
-  if(p.get("closed")==="1"){localStorage.setItem(submittedKey(p),"1");renderClosed(p);return}
-  if(p.get("code"))localStorage.removeItem(submittedKey(p));
-  else if(localStorage.getItem(submittedKey(p))==="1"){renderClosed(p);return}
+  const isAlbum=p.get("type")==="album";
+  if(p.get("closed")==="1"){if(!isAlbum)localStorage.setItem(submittedKey(p),"1");renderClosed(p);return}
+  if(!isAlbum){
+    if(p.get("code"))localStorage.removeItem(submittedKey(p));
+    else if(localStorage.getItem(submittedKey(p))==="1"){renderClosed(p);return}}
   if(isExpired(p.get("exp"))){renderExpired(p);return}
   const ph=p.get("ph");
   if(ph&&sessionStorage.getItem("wg_unlock_"+ph)!=="1"){renderPinLock(p,ph);return}
-  renderCustomerGallery(p)}
+  renderCustomerContent(p)}
 function renderPinLock(p,ph){
   const customer=p.get("c")||"Customer",studio=p.get("st")||STUDIO_DEFAULT;
   let cats=[];try{cats=JSON.parse(p.get("cats")||"[]")}catch(e){}
   const theme=themeKey(cats.length?cats[0].n:"Wedding");
   document.body.dataset.theme=theme;document.title=customer+" — Jeetu Photo Studio Photo Selection";
   $("#app").innerHTML='<div class="toran">'+toranSVG(theme)+'</div><div class="lock"><div class="lock-card" id="lockCard">'+
-  logoImg("logo-lock")+'<div class="fn-label">Photo Selection Gallery</div><h1>'+esc(customer)+'</h1>'+
+  logoImg("logo-lock")+'<div class="fn-label">'+(p.get("type")==="album"?"3D Wedding Album":"Photo Selection Gallery")+'</div><h1>'+esc(customer)+'</h1>'+
   '<div class="cust-name">'+esc(studio)+'</div>'+
-  '<div class="rule"><span></span></div><p style="color:var(--muted)">Please enter the <b>PIN</b> sent by the photographer to open your gallery.</p>'+
+  '<div class="rule"><span></span></div><p style="color:var(--muted)">Please enter the <b>PIN</b> sent by the photographer to open your '+(p.get("type")==="album"?"album":"gallery")+'.</p>'+
   '<input type="tel" id="pinInput" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="one-time-code">'+
   '<div class="err" id="pinErr"></div><button class="btn btn-main" id="pinBtn">Open Gallery</button></div></div>';
   const tryUnlock=()=>{const v=$("#pinInput").value.trim();
-    if(pinHash(v)===ph){sessionStorage.setItem("wg_unlock_"+ph,"1");renderCustomerGallery(p)}
+    if(pinHash(v)===ph){sessionStorage.setItem("wg_unlock_"+ph,"1");renderCustomerContent(p)}
     else{const err=$("#pinErr");err.textContent="Incorrect PIN. Please check and try again.";err.style.display="block";
       const card=$("#lockCard");card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");
       $("#pinInput").value="";$("#pinInput").focus()}};
@@ -1456,6 +1687,134 @@ function renderCustomerGallery(p){
     paintHead();paintTabs();
     if(!anyCached||changedFlags.some(Boolean))renderGrid()});
 }
+
+/* ================= 3D ALBUM VIEWER ================= */
+function pageSwish(){
+  try{
+    const ctx=Sound.ctx||new(window.AudioContext||window.webkitAudioContext)();Sound.ctx=ctx;
+    if(ctx.state==="suspended")ctx.resume();
+    const dur=.55,sr=ctx.sampleRate,buf=ctx.createBuffer(1,sr*dur,sr),ch=buf.getChannelData(0);
+    for(let i=0;i<ch.length;i++){const t=i/ch.length;
+      ch[i]=(Math.random()*2-1)*Math.sin(Math.PI*t)*(1-t*.35)}
+    const src=ctx.createBufferSource();src.buffer=buf;
+    const bp=ctx.createBiquadFilter();bp.type="bandpass";bp.Q.value=.9;
+    bp.frequency.setValueAtTime(650,ctx.currentTime);
+    bp.frequency.exponentialRampToValueAtTime(2600,ctx.currentTime+dur*.55);
+    bp.frequency.exponentialRampToValueAtTime(900,ctx.currentTime+dur);
+    const g=ctx.createGain();g.gain.value=.16*(Sound.custVol()/100);
+    src.connect(bp);bp.connect(g);g.connect(ctx.destination);src.start();
+  }catch(e){}}
+function renderAlbumViewer(p){
+  let album={};try{album=JSON.parse(p.get("album")||"{}")}catch(e){}
+  const customer=p.get("c")||"Customer",studio=p.get("st")||STUDIO_DEFAULT;
+  const wk=p.get("wk")==="1",wmText=p.get("wt")||studio,wmImgOpacity=clampOpacity(p.get("wio"),35),
+    wmPos=normWmPos(p.get("wp")),wmCustomer=p.get("wcn")!=="0";
+  const wmDisplay=wmText+(wmCustomer&&customer?" • "+customer:"");
+  const pages=albumPages(album);
+  document.body.dataset.theme="wedding";
+  document.title=customer+" — 3D Wedding Album · Jeetu Photo Studio";
+  installProtection();
+  if(!pages.length){$("#app").innerHTML='<div class="album-body"><div class="lock"><div class="lock-card">'+
+    logoImg("logo-lock")+'<div class="fn-label">3D Wedding Album</div><h1>'+esc(customer)+'</h1>'+
+    '<div class="msg">This album is not ready yet. Please ask the photographer for a new link.</div></div></div></div>';return}
+  const exp=p.get("exp");
+  $("#app").innerHTML='<div class="album-body" id="albumBody">'+
+  '<div class="toran">'+toranSVG("wedding")+'</div>'+
+  '<header class="album-head">'+logoImg("logo-cust")+
+  '<div class="fn-label">3D Wedding Album</div><h1>'+esc(customer)+'</h1>'+
+  '<div class="cust-name">'+esc(studio)+'</div><div class="rule"><span></span></div>'+
+  (exp?'<div class="exp-chip" id="albumExpChip">'+esc(remainingText(exp))+'</div>':"")+'</header>'+
+  '<div class="album-stage"><button class="album-nav" id="albumPrev" aria-label="Previous page">‹</button>'+
+  '<div class="book" id="book"><div class="book-page" id="bookPage"></div></div>'+
+  '<button class="album-nav" id="albumNext" aria-label="Next page">›</button></div>'+
+  '<div class="album-controls"><div class="album-progress"><div id="albumProg"></div></div>'+
+  '<div class="album-btns"><button class="btn btn-gold" id="albumPlay">▶ Play Album</button>'+
+  '<button class="btn btn-ghost" id="soundBtn" style="color:#ffe9bd">♪ Sound Off</button>'+
+  '<label class="album-vol">Volume <input type="range" id="volSlider" min="0" max="100" value="'+Sound.custVol()+'" aria-label="Volume"></label>'+
+  '<button class="btn btn-ghost" id="albumFull" style="color:#ffe9bd">⛶ Fullscreen</button></div>'+
+  '<div class="album-count" id="albumCount"></div>'+
+  '<footer class="site-foot" style="padding-bottom:10px;color:#d8b98a">'+logoImg("")+
+  '<div class="fn" style="color:#ffe9bd">'+esc(studio)+'</div><div>Your memories, our responsibility</div></footer>'+
+  '</div></div>';
+  let idx=0,flipping=false,playing=false,playTimer=null,progRaf=null,playStart=0;
+  const book=$("#book"),pageEl=$("#bookPage");
+  const pageHtml=pg=>'<img src="'+thumb(pg.id,1400)+'" alt="Album page" draggable="false">'+
+    (wk?watermarkHtml(wmDisplay,wmImgOpacity,"wm-lg",wmPos):"");
+  const preload=i=>{if(pages[i]){const im=new Image();im.src=thumb(pages[i].id,1400)}};
+  function paint(){
+    pageEl.innerHTML=pageHtml(pages[idx]);
+    const img=pageEl.querySelector("img");
+    const fit=()=>{const spread=img.naturalWidth>img.naturalHeight*1.35&&window.innerWidth>640;
+      book.classList.toggle("spread",!!spread)};
+    if(img.complete&&img.naturalWidth)fit();else img.onload=fit;
+    $("#albumCount").textContent=(idx===0?"Front Cover":idx===pages.length-1&&pages[idx].kind==="back"?"Back Cover":"Page "+idx+" of "+(pages.length-1))+
+      "  ·  "+(idx+1)+" / "+pages.length;
+    $("#albumPrev").disabled=idx===0;$("#albumNext").disabled=idx===pages.length-1;
+    if(!playing)$("#albumProg").style.width=(pages.length>1?idx/(pages.length-1)*100:100)+"%";
+    preload(idx+1);preload(idx+2);preload(idx-1)}
+  function flip(dir){
+    const target=idx+dir;
+    if(flipping||target<0||target>=pages.length)return false;
+    flipping=true;pageSwish();
+    const dur=window.matchMedia("(prefers-reduced-motion: reduce)").matches?60:920;
+    const under=target;
+    const flipEl=document.createElement("div");
+    flipEl.className="flip-page "+(dir>0?"flip-next":"flip-prev");
+    flipEl.innerHTML=pageHtml(pages[dir>0?idx:target]);
+    if(dir>0){idx=under;paint()}else{idx=under}
+    book.appendChild(flipEl);
+    setTimeout(()=>{flipEl.remove();flipping=false;paint()},dur);
+    if(dir<0)paint();
+    return true}
+  function stopPlay(){playing=false;clearTimeout(playTimer);cancelAnimationFrame(progRaf);
+    $("#albumPlay").textContent="▶ Play Album";paint()}
+  function playStep(){
+    if(!playing)return;
+    if(idx>=pages.length-1){stopPlay();return}
+    playStart=performance.now();
+    const tick=now=>{if(!playing)return;
+      const part=Math.min(1,(now-playStart)/4000);
+      const base=pages.length>1?idx/(pages.length-1)*100:0;
+      const step=pages.length>1?100/(pages.length-1):0;
+      $("#albumProg").style.width=Math.min(100,base+step*part)+"%";
+      if(part<1)progRaf=requestAnimationFrame(tick)};
+    progRaf=requestAnimationFrame(tick);
+    playTimer=setTimeout(()=>{if(!playing)return;
+      if(flip(1)){if(idx>=pages.length-1){setTimeout(stopPlay,1000)}else playStep()}
+      else stopPlay()},4000)}
+  $("#albumPlay").onclick=()=>{
+    Sound.start();
+    if(playing){stopPlay();return}
+    if(idx>=pages.length-1){idx=0;paint()}
+    playing=true;$("#albumPlay").textContent="⏸ Pause";playStep()};
+  $("#albumNext").onclick=()=>{Sound.start();if(playing)stopPlay();flip(1)};
+  $("#albumPrev").onclick=()=>{Sound.start();if(playing)stopPlay();flip(-1)};
+  $("#albumFull").onclick=()=>{const el=$("#albumBody");
+    if(document.fullscreenElement)document.exitFullscreen();
+    else if(el.requestFullscreen)el.requestFullscreen().catch(()=>toast("Fullscreen is not available here"))};
+  let touchX=null;
+  book.addEventListener("pointerdown",e=>{touchX=e.clientX});
+  book.addEventListener("pointerup",e=>{if(touchX==null)return;
+    const dx=e.clientX-touchX;touchX=null;Sound.start();
+    if(Math.abs(dx)>42){if(playing)stopPlay();flip(dx<0?1:-1)}
+    else{const r=book.getBoundingClientRect();
+      if(e.clientX>r.left+r.width*.62){if(playing)stopPlay();flip(1)}
+      else if(e.clientX<r.left+r.width*.38){if(playing)stopPlay();flip(-1)}}});
+  document.addEventListener("keydown",e=>{
+    if(e.key==="ArrowRight"){if(playing)stopPlay();flip(1)}
+    if(e.key==="ArrowLeft"){if(playing)stopPlay();flip(-1)}
+    if(e.key===" "&&e.target===document.body){e.preventDefault();$("#albumPlay").click()}});
+  Sound.setDesired(album.music||"",clampVolume(album.musicVol,25));
+  $("#soundBtn").onclick=()=>Sound.toggle();
+  $("#volSlider").oninput=e=>Sound.setCustVol(e.target.value);
+  document.addEventListener("pointerdown",function once(){
+    document.removeEventListener("pointerdown",once);Sound.start()});
+  Sound.paint();
+  if(exp){const chip=$("#albumExpChip");
+    setInterval(()=>{if(chip)chip.textContent=remainingText(exp);
+      if(isExpired(exp))renderExpired(p)},30000)}
+  paint()}
+
 function renderShortGallery(code){
   document.body.dataset.theme="wedding";document.title="Jeetu Photo Studio — Photo Selection";
   if(!/^[a-z0-9]{4,12}$/.test(code)){
@@ -1464,10 +1823,10 @@ function renderShortGallery(code){
     '<div class="msg">This gallery link is not valid, or the gallery could not be found. Please ask the photographer for a new link.</div></div></div>';return}
   const cached=loadJSON("wg_cfg_"+code,null);
   let shown=false;
-  if(cached&&Array.isArray(cached.cats)&&cached.cats.length){shown=true;renderCustomer(configToParams(cached,code))}
+  if(cached&&((Array.isArray(cached.cats)&&cached.cats.length)||isAlbumConfig(cached))){shown=true;renderCustomer(configToParams(cached,code))}
   else $("#app").innerHTML='<div class="toran">'+toranSVG("wedding")+'</div>'+skeletonHtml("Opening your gallery…");
   jsonpUrl(SCRIPT_URL+"?action=gallery&code="+encodeURIComponent(code))
-  .then(d=>{if(!d||!d.ok||!d.config||!Array.isArray(d.config.cats)||!d.config.cats.length)throw new Error("bad");
+  .then(d=>{if(!d||!d.ok||!d.config||!((Array.isArray(d.config.cats)&&d.config.cats.length)||isAlbumConfig(d.config)))throw new Error("bad");
     cacheSet("wg_cfg_"+code,d.config);
     if(!shown){renderCustomer(configToParams(d.config,code));return}
     if(isClosedConfig(d.config)||isExpired(d.config.expiresAt))renderCustomer(configToParams(d.config,code))})
