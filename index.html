@@ -74,6 +74,14 @@ input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .err{background:#fdecec;border:1px solid #e5a3a3;color:#7d1f1f;padding:13px 16px;border-radius:4px;margin:14px 0;display:none}
 .success{margin-top:22px;border:1px solid var(--gold);background:linear-gradient(180deg,#fffdf6,var(--surface));padding:24px;border-radius:6px;display:none}
 .success h2{font-size:2rem;color:var(--deep)}
+.qr-card{margin:18px auto 6px;max-width:320px;text-align:center;background:#fff;border:1px solid var(--gold);border-radius:10px;padding:18px 16px 14px;box-shadow:0 10px 30px rgba(90,20,30,.12)}
+.qr-card img{width:200px;height:200px;display:block;margin:0 auto 10px;background:#fff}
+.qr-card .qr-studio{font-family:Georgia,serif;font-size:1.15rem;color:var(--deep);font-weight:700}
+.qr-card .qr-customer{color:var(--muted);margin-top:2px}
+.qr-card .qr-pin{font-weight:800;color:var(--deep);letter-spacing:.18em;margin-top:6px}
+.qr-card .qr-hint{color:var(--muted);font-size:.88rem;margin-top:4px}
+.qr-slot{margin-top:6px}
+
 .link-box{display:flex;gap:10px;margin:16px 0;flex-wrap:wrap}
 .link-box input{flex:1;min-width:220px;font-size:.9rem;color:var(--muted)}
 .btn-row{display:flex;gap:10px;flex-wrap:wrap}
@@ -853,7 +861,7 @@ function renderAdmin(){
   '<p id="successNote" style="color:var(--deep);font-weight:600;margin-top:6px"></p>'+
   '<p id="successExpiry" style="color:var(--deep);font-weight:700;margin-top:6px"></p>'+
   '<div class="link-box"><input type="text" id="successLink" readonly></div>'+
-  '<div style="text-align:center;color:var(--muted)">Customer PIN</div><div class="pin-big" id="successPin"></div>'+
+  '<div style="text-align:center;color:var(--muted)">Customer PIN</div><div class="pin-big" id="successPin"></div><div id="successQr"></div>'+
   '<div class="btn-row"><button class="btn btn-gold" id="btnCopy">Copy Link</button><button class="btn btn-ghost" id="btnCopyPin">Copy PIN</button>'+
   '<a class="btn btn-wa" id="btnWa" target="_blank" rel="noopener">Send Link + PIN on WhatsApp</a>'+
   '<a class="btn btn-ghost" id="btnPrev" target="_blank" rel="noopener">Preview</a></div></div>'+
@@ -885,7 +893,7 @@ function renderAdmin(){
   '<div class="success" id="aSuccess"><h2>3D Album Created</h2><p style="color:var(--muted);margin-top:6px">Send this one link to the customer — the album will open with the front cover, and pages will turn like a real book.</p>' +
   '<p id="aSuccessExpiry" style="color:var(--deep);font-weight:700;margin-top:6px"></p>' +
   '<div class="link-box"><input type="text" id="aSuccessLink" readonly></div>' +
-  '<div style="text-align:center;color:var(--muted)">Customer PIN</div><div class="pin-big" id="aSuccessPin"></div>' +
+  '<div style="text-align:center;color:var(--muted)">Customer PIN</div><div class="pin-big" id="aSuccessPin"></div><div id="aSuccessQr"></div>' +
   '<div class="btn-row"><button class="btn btn-gold" id="btnAlbumCopy">Copy Link</button><button class="btn btn-ghost" id="btnAlbumCopyPin">Copy PIN</button>' +
   '<a class="btn btn-wa" id="btnAlbumWa" target="_blank" rel="noopener">Send Link + PIN on WhatsApp</a>' +
   '<a class="btn btn-ghost" id="btnAlbumPrev" target="_blank" rel="noopener">Preview</a></div></div>' +
@@ -1040,6 +1048,7 @@ function renderAdmin(){
       $("#btnAlbumPrev").href=link;
       $("#btnAlbumCopy").onclick=()=>copyText(link,"Album link copied — now send it to the customer on WhatsApp");
       $("#btnAlbumCopyPin").onclick=()=>copyText(g.pin||"","PIN copied");
+      renderQr($("#aSuccessQr"),link,g.studio,customer,g.pin,true);
       const sc=$("#aSuccess");sc.style.display="block";sc.scrollIntoView({behavior:"smooth"});
       toast("3D album created");
     }catch(e){
@@ -1095,6 +1104,7 @@ function renderAdmin(){
       $("#btnWa").href="https://wa.me/?text="+encodeURIComponent(waShareText(customer,link,g.pin,g.expiresAt));
       $("#btnPrev").href=link;
       $("#btnCopy").onclick=()=>copyText(link,"Link copied — now send it to the customer on WhatsApp");
+      renderQr($("#successQr"),link,g.studio,customer,g.pin,false);
       const sc=$("#success");sc.style.display="block";sc.scrollIntoView({behavior:"smooth"});
       toast("Gallery created")})};
 }
@@ -1114,6 +1124,37 @@ function setGalleryExpiry(g,newExp){
     body:JSON.stringify({action:"updateGallery",key:adminKey(),code:g.code,expiresAt:newExp,closed:closed})})
   .then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error("bad");apply()})
   .catch(()=>toast("Time was not updated — please complete the One-Time Update (new code) in your Google setup first"))}
+
+function qrUrl(link){return "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data="+encodeURIComponent(link)}
+function qrFileName(customer){return "qr-"+String(customer||"gallery").trim().replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()+".png"}
+function downloadQr(link,customer){
+  fetch(qrUrl(link)).then(r=>{if(!r.ok)throw new Error("qr");return r.blob()}).then(blob=>{
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=qrFileName(customer);
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    toast("QR code downloaded")}).catch(()=>{window.open(qrUrl(link),"_blank","noopener")})}
+function printQr(link,studio,customer,pin,isAlbum){
+  const w=window.open("","_blank");if(!w){toast("Please allow pop-ups to print the QR card");return}
+  w.document.write("<!doctype html><html><head><title>QR Card</title><style>body{font-family:Georgia,serif;text-align:center;padding:40px;color:#4a1020}"+
+  ".card{display:inline-block;border:2px solid #c9a24b;border-radius:14px;padding:34px 44px}img{width:280px;height:280px}h1{margin:14px 0 4px;font-size:28px}"+
+  ".cust{color:#777;font-size:18px}.pin{font-size:24px;font-weight:bold;letter-spacing:.2em;margin-top:12px}.hint{color:#777;margin-top:8px}"+
+  ".link{font-size:12px;color:#999;word-break:break-all;max-width:340px;margin:12px auto 0}</style></head><body><div class=card>"+
+  "<img src=\""+qrUrl(link)+"\" alt=\"QR code\"><h1>"+esc(studio||"Jeetu Photo Studio")+"</h1>"+
+  "<div class=cust>"+esc(customer||"")+(isAlbum?" — 3D Album":" — Photo Gallery")+"</div>"+
+  (pin?"<div class=pin>PIN: "+esc(pin)+"</div>":"")+
+  "<div class=hint>Scan the QR code to open your "+(isAlbum?"album":"gallery")+"</div>"+
+  "<div class=link>"+esc(link)+"</div></div><script>window.onload=function(){setTimeout(function(){window.print()},350)}<\/script></body></html>");
+  w.document.close()}
+function renderQr(container,link,studio,customer,pin,isAlbum){
+  if(!container)return;
+  container.innerHTML='<div class="qr-card"><img alt="QR code for the '+(isAlbum?"album":"gallery")+' link" src="'+qrUrl(link)+'">'+
+  '<div class="qr-studio">'+esc(studio||"Jeetu Photo Studio")+'</div>'+
+  '<div class="qr-customer">'+esc(customer||"")+(isAlbum?" — 3D Album":" — Photo Gallery")+'</div>'+
+  (pin?'<div class="qr-pin">PIN: '+esc(pin)+'</div>':'')+
+  '<div class="qr-hint">Scan the QR code to open your '+(isAlbum?"album":"gallery")+'</div>'+
+  '<div class="btn-row" style="justify-content:center;margin-top:12px"><button class="btn btn-gold btn-sm qr-download">Download QR</button>'+
+  '<button class="btn btn-ghost btn-sm qr-print">Print QR</button></div></div>';
+  container.querySelector(".qr-download").onclick=()=>downloadQr(link,customer);
+  container.querySelector(".qr-print").onclick=()=>printQr(link,studio,customer,pin,isAlbum)}
 function renderGalleries(){
   const all=loadJSON(LS_GAL,[]),box=$("#galList");
   if(!all.length){box.innerHTML='<div class="card" style="text-align:center;color:var(--muted)">No galleries yet. Create your first gallery from "Create Gallery".</div>';return}
@@ -1123,7 +1164,7 @@ function renderGalleries(){
     (g.type==="album"?'<span class="tag">📖 3D Album · '+(((g.album||{}).sheets||[]).length)+' sheets</span>':(g.cats||[]).map(c=>'<span class="tag">'+esc(c.n)+"</span>").join(""))+(g.pin?'<div style="margin:8px 0;font-weight:600;color:var(--deep)">PIN: '+esc(g.pin)+"</div>":"")+
     '<div class="exp-wrap">'+expStatusHtml(g)+'</div>'+
     (g.type==="album"?'':'<div class="gal-meta sub-count">Submissions: …</div>')+
-    '<div class="link-box"><input type="text" readonly value="'+esc(link)+'"></div>'+
+    '<div class="link-box"><input type="text" readonly value="'+esc(link)+'"></div><div class="qr-slot"></div>'+
     '<div class="btn-row"><button class="btn btn-gold btn-sm act-copy">Copy Link</button>'+
     '<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(waShareText(g.customer,link,g.pin,g.expiresAt,g.type==="album"))+'">Send Link + PIN on WhatsApp</a>'+
     '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="'+esc(link)+'">Preview</a>'+
@@ -1138,6 +1179,7 @@ function renderGalleries(){
     '<input type="datetime-local" class="ren-when" aria-label="Expiry date and time">'+
     '<button class="btn btn-gold btn-sm act-setexp">Set</button></div>';
     d.querySelector(".act-copy").onclick=()=>copyText(link,"Link copied — now send it to the customer on WhatsApp");
+    renderQr(d.querySelector(".qr-slot"),link,g.studio,g.customer,g.pin,g.type==="album");
     d.querySelectorAll(".act-ren").forEach(b=>b.onclick=()=>setGalleryExpiry(g,renewExpiry(g.expiresAt,parseInt(b.dataset.add)*86400000)));
     d.querySelector(".act-forever").onclick=()=>setGalleryExpiry(g,null);
     d.querySelector(".act-close").onclick=()=>{if(confirm("Close the gallery for "+g.customer+" now? The customer will see the link as closed."))setGalleryExpiry(g,new Date().toISOString())};
