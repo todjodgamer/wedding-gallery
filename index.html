@@ -485,7 +485,7 @@ function countForGallery(list,name){const key=normName(name);
 function waUrl(wa,text){return "https://wa.me/91"+wa+"?text="+encodeURIComponent(text)}
 function combinedSubmit(postFn,wa,text){
   return Promise.resolve().then(postFn).then(d=>{
-    if(!d||!d.ok)throw new Error("bad");
+    if(!d||!d.ok)throw new Error((d&&d.error)||"Server did not confirm");
     return{confirmed:true,waUrl:waUrl(wa,text)}})
   .catch(()=>({confirmed:false,waUrl:waUrl(wa,text)}))}
 function codeGs(adminKey){return [
@@ -802,7 +802,7 @@ function skeletonHtml(note){return '<div class="skel-head" aria-hidden="true"><d
   '<div class="skel-chips" aria-hidden="true">'+'<div class="skel skel-chip"></div>'.repeat(4)+'</div>'+
   '<div class="skel-grid" aria-hidden="true">'+'<div class="skel-tile"><div class="skel"></div></div>'.repeat(12)+'</div>'}
 function postJson(body,retries){const attempt=n=>fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)})
-  .then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error("bad");return d})
+  .then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error((d&&d.error)||"Server did not confirm");return d})
   .catch(e=>{if(n>0)return new Promise(res=>setTimeout(res,700)).then(()=>attempt(n-1));throw e});
   return attempt(retries||0)}
 function adminKey(){let k=localStorage.getItem("wg_adminkey");
@@ -981,24 +981,25 @@ function renderAdmin(){
     const finish=blob=>{const r=new FileReader();
       r.onload=()=>res({data:String(r.result).split(",")[1],mime:blob.type||"image/jpeg"});
       r.onerror=rej;r.readAsDataURL(blob)};
-    if(file.size<=6*1024*1024){finish(file);return}
+    if(file.size<=1.2*1024*1024){finish(file);return}
     const img=new Image();const url=URL.createObjectURL(file);
-    img.onload=()=>{const scale=Math.min(1,2600/Math.max(img.naturalWidth,img.naturalHeight));
+    img.onload=()=>{const scale=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight));
       const c=document.createElement("canvas");
       c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);
       c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
-      c.toBlob(b=>b?finish(b):finish(file),"image/jpeg",.86)};
+      c.toBlob(b=>b?finish(b):finish(file),"image/jpeg",.82)};
     img.onerror=()=>{URL.revokeObjectURL(url);finish(file)};img.src=url});
-  const uploadOne=(customer,fileName,file,onPct)=>fileToBase64(file).then(({data,mime})=>new Promise((res,rej)=>{
-    const xhr=new XMLHttpRequest();xhr.open("POST",SCRIPT_URL,true);
-    xhr.setRequestHeader("Content-Type","text/plain;charset=utf-8");
-    xhr.upload.onprogress=e=>{if(e.lengthComputable)onPct(Math.round(e.loaded/e.total*100))};
-    xhr.onload=()=>{try{const d=JSON.parse(xhr.responseText);
-      if(d&&d.ok){onPct(100);res(d)}else rej(new Error((d&&d.error)||"Upload failed"))}
-      catch(e){rej(new Error("Upload failed"))}};
-    xhr.onerror=()=>rej(new Error("Network error during upload"));
-    xhr.send(JSON.stringify({action:"uploadFile",key:adminKey(),customer:customer,
-      fileName:fileName,mimeType:mime,dataBase64:data}))}));
+  const uploadOne=async(customer,fileName,file,onPct)=>{
+    const {data,mime}=await fileToBase64(file);
+    let pct=10;onPct(pct);
+    const timer=setInterval(()=>{pct=Math.min(90,pct+Math.max(1,Math.round((90-pct)/6)));onPct(pct)},600);
+    try{
+      const d=await postJson({action:"uploadFile",key:adminKey(),customer:customer,
+        fileName:fileName,mimeType:mime,dataBase64:data},2);
+      clearInterval(timer);onPct(100);return d;
+    }catch(e){clearInterval(timer);
+      throw new Error(fileName+" could not upload ("+(e&&e.message?e.message:"network error")+")")}};
+
   $("#btnCreateAlbum").onclick=async()=>{
     const err=$("#aErr");err.style.display="none";
     const customer=$("#aCustomer").value.trim(),pin=$("#aPin").value.trim();
@@ -1087,7 +1088,7 @@ function renderAdmin(){
     fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
       body:JSON.stringify({action:"saveGallery",key:adminKey(),code:g.code,config:galleryConfig(g)}),
       signal:ctl?ctl.signal:undefined})
-    .then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error("bad");return true})
+    .then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error((d&&d.error)||"Server did not confirm");return true})
     .catch(()=>false)
     .then(shortOk=>{
       if(timer)clearTimeout(timer);
@@ -1122,7 +1123,7 @@ function setGalleryExpiry(g,newExp){
   if(!g.code){apply();toast("Please note: this is an old long link, so its old expiry will still apply — create the gallery again to get a new short link");return}
   fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify({action:"updateGallery",key:adminKey(),code:g.code,expiresAt:newExp,closed:closed})})
-  .then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error("bad");apply()})
+  .then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error((d&&d.error)||"Server did not confirm");apply()})
   .catch(()=>toast("Time was not updated — please complete the One-Time Update (new code) in your Google setup first"))}
 
 function qrUrl(link){return "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data="+encodeURIComponent(link)}
@@ -1216,7 +1217,7 @@ function fetchSubmissions(){
   if(subsCache)return Promise.resolve(subsCache);
   if(subsPromise)return subsPromise;
   subsPromise=jsonpUrl(SCRIPT_URL+"?action=submissions&key="+encodeURIComponent(adminKey()))
-    .then(d=>{if(!d||!d.ok)throw new Error("bad");subsCache=d.submissions||[];return subsCache})
+    .then(d=>{if(!d||!d.ok)throw new Error((d&&d.error)||"Server did not confirm");subsCache=d.submissions||[];return subsCache})
     .catch(e=>{subsPromise=null;throw e});
   return subsPromise}
 function renderSubmissions(){
@@ -1259,7 +1260,7 @@ function renderSubmissions(){
               gallery:sub.gallery||"",total:sub.total||0,
               note:sub.note||"",studio:sub.studio||"",submittedAt:sub.submittedAt||sub.date||"",
               txt:submissionTxt(sub),categories:cats})})
-          .then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error("bad");
+          .then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error((d&&d.error)||"Server did not confirm");
             out.innerHTML="✓ Done — "+d.copied+" photos copied"+
               (d.skipped?", "+d.skipped+" already there (skipped)":"")+
               (d.failed?", "+d.failed+" could not be copied":"")+
@@ -1714,7 +1715,7 @@ function renderCustomerGallery(p){
   if(!cats.length){$("#gridBox").innerHTML='<div class="msg">This gallery link is not valid. Please ask the photographer for a new link.</div>';return}
   if(anyCached)renderGrid();
   Promise.all(state.cats.map((c,ci)=>jsonp(c.folder).then(d=>{
-      if(!d||!d.ok)throw new Error("bad");
+      if(!d||!d.ok)throw new Error((d&&d.error)||"Server did not confirm");
       let files=[];(d.albums||[]).forEach(a=>{(a.files||[]).forEach(f=>files.push(f))});
       if(!files.length&&d.files)files=d.files;
       const fresh=files.map(f=>({id:f.id,name:f.name||"",video:isVideo(f)}))
