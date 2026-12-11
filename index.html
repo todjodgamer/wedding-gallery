@@ -59,6 +59,7 @@ input:focus{outline:2px solid var(--gold);outline-offset:1px}
 .chips button:active{transform:scale(.97)}
 .cat-row{display:grid;grid-template-columns:180px 1fr 44px;gap:10px;margin-bottom:10px;align-items:center}
 @media(max-width:640px){.cat-row{grid-template-columns:1fr 44px}.cat-row .cat-link{grid-column:1/-1}}
+.cat-music{grid-column:1/-1;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.cat-music input[type=url]{flex:1;min-width:220px}.cat-music label{color:var(--muted);font-size:.88rem;font-weight:600}.cat-music input[type=range]{width:130px;accent-color:var(--accent)}.cat-music output{font-weight:700;color:var(--deep);min-width:42px}
 .cat-row .rm{width:44px;height:48px;border:1px solid var(--line);background:none;border-radius:4px;color:#a33;font-size:1.1rem}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:4px;padding:15px 26px;font-size:1.02rem;font-weight:600;min-height:52px;text-decoration:none;transition:transform .15s,box-shadow .15s}
 .btn:active{transform:scale(.98)}
@@ -102,7 +103,8 @@ input[type=datetime-local]{width:100%;padding:11px 12px;border:1px solid var(--l
 .renew-row .btn{flex:0 0 auto}
 .renew-row input[type=datetime-local]{flex:1 1 200px;width:auto}
 .howto{margin:18px auto 4px;max-width:520px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:11px 20px;font-size:.98rem;color:var(--deep)}
-.sound-btn{position:fixed;top:14px;right:14px;z-index:60;background:var(--surface);border:1px solid var(--gold);color:var(--deep);border-radius:999px;padding:10px 16px;min-height:44px;font-size:.88rem;font-weight:600;box-shadow:0 6px 18px rgba(80,50,10,.15)}
+.sound-wrap{position:fixed;top:14px;right:14px;z-index:60;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--gold);border-radius:999px;padding:4px 12px 4px 4px;box-shadow:0 6px 18px rgba(80,50,10,.15)}.sound-wrap input[type=range]{width:74px;accent-color:var(--accent)}
+.sound-btn{background:none;border:none;color:var(--deep);border-radius:999px;padding:10px 8px 10px 14px;min-height:44px;font-size:.88rem;font-weight:600}
 .cats{display:flex;gap:14px;overflow-x:auto;padding:22px 18px 8px;scrollbar-width:none;max-width:1180px;margin:0 auto}
 .cats::-webkit-scrollbar{display:none}
 .cat-card{flex:0 0 150px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 8px 12px;text-align:center;transition:transform .25s,box-shadow .25s,border-color .25s;color:var(--ink)}
@@ -178,6 +180,12 @@ details.update summary{font-family:'Cormorant Garamond',serif;font-size:1.7rem;f
 details.update ol{margin:12px 0 12px 20px;line-height:1.7;color:var(--ink)}
 .code-box{width:100%;height:180px;font-family:monospace;font-size:.72rem;padding:12px;border:1px solid var(--line);border-radius:4px;background:#fffdf6;color:#555}
 .sub-files{white-space:pre-wrap;font-size:.9rem;color:var(--muted);margin:10px 0;line-height:1.6}
+.done-card{max-width:620px;margin:24px auto;background:linear-gradient(180deg,#f2fbf2,#e4f6e6);border:1.5px solid #2e9e52;border-radius:14px;padding:38px 28px;text-align:center;box-shadow:0 22px 55px rgba(20,90,40,.20);animation:rise .55s ease both}
+.done-check{width:92px;height:92px;margin:0 auto 18px;border-radius:50%;background:#1faa55;color:#fff;font-size:3.2rem;line-height:92px;box-shadow:0 14px 34px rgba(31,170,85,.4);animation:pop .5s ease}
+.done-card h2{color:#145c2e;font-size:clamp(2.1rem,7vw,3rem);line-height:1.05}
+.done-sum{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0}
+.done-sum span{background:#fff;border:1px solid #9fd3ab;color:#145c2e;border-radius:999px;padding:7px 15px;font-weight:600}
+.btn-wa-big{font-size:1.15rem;padding:18px 30px;width:100%;box-shadow:0 12px 28px rgba(31,170,85,.35)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.tile{opacity:1;transform:none}}
 </style>
 </head>
@@ -246,10 +254,47 @@ function validityText(exp){return exp?"Link "+fmtExpiry(exp)+" tak chalega":"Ham
 function renewExpiry(current,addMs,now){now=now||Date.now();
   const cur=current?new Date(current).getTime():0;
   return new Date(Math.max(now,isNaN(cur)?now:cur)+addMs).toISOString()}
+function clampVolume(v,def){const n=parseFloat(v);if(isNaN(n))return def==null?25:def;
+  return Math.max(0,Math.min(100,Math.round(n)))}
+function musicUrlFrom(v){v=String(v||"").trim();if(!v)return "";
+  let m=v.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,})/)||
+    v.match(/drive\.google\.com\/(?:open|uc)\?[^\s]*[?&]?id=([A-Za-z0-9_-]{10,})/)||
+    v.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+  if(m)return "https://drive.google.com/uc?export=download&id="+m[1];
+  if(/^https?:\/\//i.test(v))return v;
+  if(/^[A-Za-z0-9_-]{10,}$/.test(v))return "https://drive.google.com/uc?export=download&id="+v;
+  return ""}
+function volumeGain(catPct,custPct){return (clampVolume(catPct,25)/100)*(clampVolume(custPct,100)/100)}
+function isClosedConfig(cfg){return !!(cfg&&(cfg.closed||cfg.submitted))}
+function englishSelectionText(customer,studio,groups,note){
+  const lines=["Namaste,","I have selected my photos. Here is my selection record:",""];
+  let total=0;
+  (groups||[]).forEach(g=>{const files=(g.items?g.items.map(f=>f.name):g.files)||[];
+    if(!files.length)return;total+=files.length;
+    lines.push(g.name+" ("+files.length+" photos):");
+    files.forEach((f,i)=>lines.push((i+1)+". "+f));lines.push("")});
+  lines.push("Total selected: "+total+" photos");
+  if(note){lines.push("");lines.push("Note: "+note)}
+  lines.push("");lines.push("Thank you,");lines.push(customer||"Customer");
+  lines.push("— "+(studio||STUDIO_DEFAULT));return{txt:lines.join("\n"),total:total}}
+function buildSubmission(o){
+  const groups=o.groups||[];
+  const categories=groups.map(g=>({name:g.name,sourceFolderId:g.folder||"",folderId:g.folder||"",
+    count:(g.items||[]).length,files:(g.items||[]).map(f=>f.name),
+    fileIds:(g.items||[]).map(f=>f.id),
+    items:(g.items||[]).map(f=>({name:f.name,id:f.id,category:g.name,sourceFolderId:g.folder||""}))}));
+  return{gallery:o.gallery,customer:o.customer,studio:o.studio,note:o.note||"",
+    submittedAt:o.submittedAt||new Date().toISOString(),
+    galleryCode:o.code||"",code:o.code||"",
+    categoriesConfig:(o.catsConfig||[]).map(c=>({name:c.n||c.name||"",folderId:c.f||c.folderId||c.folder||"",
+      music:c.m||c.music||"",musicVolume:clampVolume(c.mv!=null?c.mv:c.musicVolume,25)})),
+    total:categories.reduce((a,c)=>a+c.count,0),categories:categories,
+    selectedFiles:categories.flatMap(c=>c.items)}}
 function galleryConfig(g){return{cats:g.cats,customer:g.customer,studio:g.studio||"",
   whatsapp:g.wa||"",limit:g.lim||0,pinHash:g.pin?pinHash(g.pin):"",
-  wm:g.wk?1:0,wmText:g.wmText||"",expiresAt:g.expiresAt||null}}
-function configToParams(cfg){const q=new URLSearchParams();
+  wm:g.wk?1:0,wmText:g.wmText||"",expiresAt:g.expiresAt||null,closed:!!g.closed}}
+function configToParams(cfg,code){const q=new URLSearchParams();
+  if(code)q.set("code",code);if(isClosedConfig(cfg))q.set("closed","1");
   q.set("cats",JSON.stringify(cfg.cats||[]));q.set("c",cfg.customer||"Customer");
   if(cfg.studio)q.set("st",cfg.studio);if(cfg.whatsapp)q.set("w",cfg.whatsapp);
   if(cfg.limit)q.set("lim",cfg.limit);q.set("wk",cfg.wm?"1":"0");
@@ -306,6 +351,7 @@ function codeGs(adminKey){return [
 "    var sub = JSON.parse(e.postData.contents);",
 "    if (sub && sub.action === 'saveGallery') return saveGallery_(sub);",
 "    if (sub && sub.action === 'updateGallery') return updateGallery_(sub);",
+"    if (sub && sub.action === 'closeGallery') return closeGallery_(sub);",
 "    if (!sub || !Array.isArray(sub.categories)) throw new Error('Galat data');",
 "    sub.id = String(Date.now());",
 "    if (!sub.submittedAt) sub.submittedAt = new Date().toISOString();",
@@ -356,8 +402,28 @@ function codeGs(adminKey){return [
 "  catch (err) { return jsonOut_({ok:false, error:'Gallery data kharab hai'}); }",
 "  if (body.config && Array.isArray(body.config.cats) && body.config.cats.length) config = body.config;",
 "  if ('expiresAt' in body) config.expiresAt = body.expiresAt || null;",
+"  if ('closed' in body) { config.closed = !!body.closed; if (!config.closed) delete config.submittedAt; }",
 "  file.setContent(JSON.stringify(config));",
-"  return jsonOut_({ok:true, code:code, expiresAt: config.expiresAt || null});",
+"  return jsonOut_({ok:true, code:code, expiresAt: config.expiresAt || null, closed: !!config.closed});",
+"}",
+"",
+"function closeGallery_(body) {",
+"  var code = String((body && body.code) || '');",
+"  if (!/^[a-z0-9]{4,12}$/.test(code)) return jsonOut_({ok:false, error:'Galat code'});",
+"  var folder = galFolder_();",
+"  var it = folder.getFilesByName(code + '.json');",
+"  if (!it.hasNext()) return jsonOut_({ok:false, error:'Gallery nahi mili'});",
+"  var file = it.next();",
+"  var config;",
+"  try { config = JSON.parse(file.getBlob().getDataAsString()); }",
+"  catch (err) { return jsonOut_({ok:false, error:'Gallery data kharab hai'}); }",
+"  var want = String(config.customer || '').trim().toLowerCase();",
+"  var got = String((body && body.customer) || '').trim().toLowerCase();",
+"  if (!want || want !== got) return jsonOut_({ok:false, error:'Customer match nahi hua'});",
+"  config.closed = true;",
+"  config.submittedAt = new Date().toISOString();",
+"  file.setContent(JSON.stringify(config));",
+"  return jsonOut_({ok:true, code:code, closed:true});",
 "}",
 "",
 "function getGallery_(code) {",
@@ -458,7 +524,11 @@ function buildLink(g){if(g.code)return location.origin+location.pathname+"#g="+g
 function catRow(name,link){const d=document.createElement("div");d.className="cat-row";
   d.innerHTML='<input type="text" class="cat-name" placeholder="Function ka naam" value="'+esc(name||"")+'">'+
   '<input type="url" class="cat-link" placeholder="Drive folder ki link yahan daalo" value="'+esc(link||"")+'">'+
-  '<button type="button" class="rm" title="Hatao" aria-label="Category hatao">✕</button>';
+  '<button type="button" class="rm" title="Hatao" aria-label="Category hatao">✕</button>'+
+  '<div class="cat-music"><input type="url" class="cat-music-link" placeholder="Background Music Link (optional — Drive audio ya mp3 link)">'+
+  '<label>Volume</label><input type="range" class="cat-music-vol" min="0" max="100" value="25" aria-label="Music volume"><output>25%</output></div>';
+  const vol=d.querySelector(".cat-music-vol"),out=d.querySelector("output");
+  vol.oninput=()=>out.textContent=vol.value+"%";
   d.querySelector(".rm").onclick=()=>{if($$("#catRows .cat-row").length>1)d.remove();else toast("Kam se kam ek function chahiye")};
   return d}
 function renderAdmin(){
@@ -543,7 +613,11 @@ function renderAdmin(){
     $$("#catRows .cat-row").forEach(r=>{const n=r.querySelector(".cat-name").value.trim();
       const l=r.querySelector(".cat-link").value.trim();if(!n&&!l)return;
       const f=folderIdFrom(l);if(!n||!f){bad="Har function ka naam aur uske folder ki sahi Drive link daalo.";return}
-      cats.push({n:n,f:f})});
+      const ml=r.querySelector(".cat-music-link").value.trim();
+      const m=musicUrlFrom(ml);
+      if(ml&&!m){bad=n+" ke music link sahi nahi hai — Drive audio file ki link ya mp3 link daalo.";return}
+      const cat={n:n,f:f};if(m){cat.m=m;cat.mv=clampVolume(r.querySelector(".cat-music-vol").value,25)}
+      cats.push(cat)});
     const pin=$("#fPin").value.trim();
     const expiresAt=expiryFromPreset($("#fExpiry").value,$("#fExpiryNum").value,$("#fExpiryUnit").value);
     if(!customer)bad="Customer ka naam likho.";
@@ -584,17 +658,19 @@ function renderAdmin(){
       toast("Gallery ban gayi")})};
 }
 function expStatusHtml(g){
+  if(g.closed)return '<div class="exp-status expired">🔴 Closed — selection submit ho chuki hai, link band hai. Dobara kholne ke liye neeche samay badhao.</div>';
   if(!g.expiresAt)return '<div class="exp-status forever">♾️ Forever — hamesha live</div>';
   if(isExpired(g.expiresAt))return '<div class="exp-status expired">🔴 Expired — link band ho gaya hai ('+esc(fmtExpiry(g.expiresAt))+')</div>';
   return '<div class="exp-status live">🟢 Live — '+esc(remainingText(g.expiresAt))+' ('+esc(fmtExpiry(g.expiresAt))+' tak)</div>'}
 function setGalleryExpiry(g,newExp){
+  const closed=!!(newExp&&isExpired(newExp));
   const apply=()=>{const all=loadJSON(LS_GAL,[]);const i=all.findIndex(x=>x.id===g.id);
-    if(i>=0){all[i].expiresAt=newExp;localStorage.setItem(LS_GAL,JSON.stringify(all))}
-    g.expiresAt=newExp;renderGalleries();
+    if(i>=0){all[i].expiresAt=newExp;all[i].closed=closed;localStorage.setItem(LS_GAL,JSON.stringify(all))}
+    g.expiresAt=newExp;g.closed=closed;renderGalleries();
     toast(newExp?(isExpired(newExp)?"Gallery band kar di gayi":"Samay badha diya — "+validityText(newExp)):"Gallery hamesha ke liye live kar di")};
   if(!g.code){apply();toast("Dhyaan do: ye purana lamba link hai, usme purana samay hi chalega — naya short link banane ke liye gallery dobara banao");return}
   fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body:JSON.stringify({action:"updateGallery",key:adminKey(),code:g.code,expiresAt:newExp})})
+    body:JSON.stringify({action:"updateGallery",key:adminKey(),code:g.code,expiresAt:newExp,closed:closed})})
   .then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error("bad");apply()})
   .catch(()=>toast("Samay update nahi hua — Google setup ka ek baar ka update (naya code) baaki hai, pehle wo karo"))}
 function renderGalleries(){
@@ -604,7 +680,7 @@ function renderGalleries(){
   all.forEach(g=>{const link=buildLink(g);const d=document.createElement("div");d.className="gal-card";
     d.innerHTML="<h3>"+esc(g.customer)+'</h3><div class="gal-meta">'+new Date(g.created).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+(g.lim?" · Limit "+g.lim+" photos":"")+"</div>"+
     g.cats.map(c=>'<span class="tag">'+esc(c.n)+"</span>").join("")+(g.pin?'<div style="margin:8px 0;font-weight:600;color:var(--deep)">PIN: '+esc(g.pin)+"</div>":"")+
-    expStatusHtml(g)+
+    '<div class="exp-wrap">'+expStatusHtml(g)+'</div>'+
     '<div class="gal-meta sub-count">Submissions: …</div>'+
     '<div class="link-box"><input type="text" readonly value="'+esc(link)+'"></div>'+
     '<div class="btn-row"><button class="btn btn-gold btn-sm act-copy">Link Copy Karo</button>'+
@@ -632,6 +708,12 @@ function renderGalleries(){
     fetchSubmissions().then(list=>{const el=d.querySelector(".sub-count");
       if(el)el.textContent="Submissions: "+countForGallery(list,g.customer)})
       .catch(()=>{const el=d.querySelector(".sub-count");if(el)el.textContent="Submissions: —"});
+    if(g.code)jsonpUrl(SCRIPT_URL+"?action=gallery&code="+encodeURIComponent(g.code)).then(r=>{
+      if(r&&r.ok&&r.config){g.closed=isClosedConfig(r.config);
+        if("expiresAt" in r.config)g.expiresAt=r.config.expiresAt;
+        const w=d.querySelector(".exp-wrap");if(w)w.innerHTML=expStatusHtml(g);
+        const all2=loadJSON(LS_GAL,[]);const i2=all2.findIndex(x=>x.id===g.id);
+        if(i2>=0){all2[i2].closed=g.closed;all2[i2].expiresAt=g.expiresAt;localStorage.setItem(LS_GAL,JSON.stringify(all2))}}}).catch(()=>{});
     d.querySelector(".act-del").onclick=()=>{if(!confirm(g.customer+" ki gallery delete kar dein?"))return;
       localStorage.setItem(LS_GAL,JSON.stringify(loadJSON(LS_GAL,[]).filter(x=>x.id!==g.id)));renderGalleries();toast("Gallery delete ho gayi")};
     box.appendChild(d)})}
@@ -704,30 +786,58 @@ function isVideo(f){const t=String(f.mimeType||f.type||"").toLowerCase();
 const thumb=(id,sz)=>"https://drive.google.com/thumbnail?id="+encodeURIComponent(id)+"&sz=w"+sz;
 const HEART='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg>';
 /* ambient sound */
-const Sound={ctx:null,master:null,on:false,timer:null,
+const Sound={ctx:null,master:null,on:false,timer:null,audio:null,desired:{url:"",vol:25},interacted:false,fadeTimer:null,
   pref(){return localStorage.getItem("wg_sound")!=="off"},
-  start(){if(this.on)return;
+  custVol(){return clampVolume(localStorage.getItem("wg_vol"),100)},
+  setCustVol(v){localStorage.setItem("wg_vol",clampVolume(v,100));this.applyVolume()},
+  applyVolume(){const g=volumeGain(this.desired.vol,this.custVol());
+    if(this.audio)this.audio.volume=Math.max(0,Math.min(1,g));
+    if(this.master&&this.ctx&&!this.audio)this.master.gain.linearRampToValueAtTime(.045*(this.custVol()/100),this.ctx.currentTime+.3)},
+  setDesired(url,vol){this.desired={url:url||"",vol:clampVolume(vol,25)};
+    if(this.on&&this.interacted)this.playDesired();else this.applyVolume()},
+  playDesired(){if(this.desired.url)this.playTrack(this.desired.url);else{this.stopTrack();this.startDefault()}},
+  playTrack(url){this.stopDefault();
+    if(this.audio&&this.audio.dataset.url===url){this.audio.volume=0;this.audio.play().catch(()=>this.startDefault());this.fadeTo(volumeGain(this.desired.vol,this.custVol()));this.on=true;this.paint();return}
+    this.stopTrack(true);
+    const a=new Audio(url);a.loop=true;a.preload="auto";a.dataset.url=url;a.volume=0;this.audio=a;
+    a.onerror=()=>{if(this.audio===a){this.audio=null;if(this.on)this.startDefault()}};
+    a.play().then(()=>this.fadeTo(volumeGain(this.desired.vol,this.custVol()))).catch(()=>{});
+    this.on=true;this.paint()},
+  fadeTo(target){clearInterval(this.fadeTimer);const a=this.audio;if(!a)return;
+    this.fadeTimer=setInterval(()=>{if(this.audio!==a){clearInterval(this.fadeTimer);return}
+      const d=target-a.volume;if(Math.abs(d)<.01){a.volume=target;clearInterval(this.fadeTimer)}
+      else a.volume=Math.max(0,Math.min(1,a.volume+d*.18))},60)},
+  stopTrack(now){clearInterval(this.fadeTimer);const a=this.audio;this.audio=null;
+    if(a){if(now){a.pause();a.src=""}else{const iv=setInterval(()=>{a.volume=Math.max(0,a.volume-.05);
+      if(a.volume<=0){clearInterval(iv);a.pause()}},60)}}},
+  start(){this.interacted=true;if(!this.pref()){this.paint();return}
+    if(this.on&&((this.desired.url&&this.audio)||(!this.desired.url&&this.master)))return;
+    this.playDesired()},
+  startDefault(){if(this.master)return;
     try{this.ctx=this.ctx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
     const ctx=this.ctx;if(ctx.state==="suspended")ctx.resume();
     this.master=ctx.createGain();this.master.gain.value=0;this.master.connect(ctx.destination);
-    this.master.gain.linearRampToValueAtTime(.045,ctx.currentTime+2.5);
+    this.master.gain.linearRampToValueAtTime(.045*(this.custVol()/100),ctx.currentTime+2.5);
     [130.81,196,261.63].forEach((fr,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();
       o.type="sine";o.frequency.value=fr;g.gain.value=i===0?.5:.22;o.connect(g);g.connect(this.master);o.start();this["d"+i]=o});
     const notes=[523.25,587.33,659.25,783.99,880,783.99,659.25,587.33];let i=0;
-    const play=()=>{if(!this.on)return;const o=ctx.createOscillator(),g=ctx.createGain();
+    const play=()=>{if(!this.on||this.audio||!this.master)return;const o=ctx.createOscillator(),g=ctx.createGain();
       o.type="sine";o.frequency.value=notes[i++%notes.length];
       g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(.16,ctx.currentTime+.35);
       g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+2.6);
       o.connect(g);g.connect(this.master);o.start();o.stop(ctx.currentTime+2.8);
       this.timer=setTimeout(play,2600+Math.random()*1400)};
     this.on=true;this.timer=setTimeout(play,700);this.paint()},
-  stop(){if(!this.on)return;this.on=false;clearTimeout(this.timer);
+  stopDefault(){clearTimeout(this.timer);
     if(this.master&&this.ctx)this.master.gain.linearRampToValueAtTime(0,this.ctx.currentTime+.8);
-    setTimeout(()=>{[0,1,2].forEach(i=>{try{this["d"+i]&&this["d"+i].stop()}catch(e){}})},900);this.paint()},
-  toggle(){if(this.on){localStorage.setItem("wg_sound","off");this.stop()}
-    else{localStorage.setItem("wg_sound","on");this.start()}},
-  paint(){const b=$("#soundBtn");if(b)b.textContent=this.on?"♪ Sound On":"♪ Sound Off"}};
-
+    const m=this.master;this.master=null;
+    setTimeout(()=>{[0,1,2].forEach(i=>{try{this["d"+i]&&this["d"+i].stop()}catch(e){}})},900)},
+  stop(){this.on=false;this.stopTrack();this.stopDefault();this.paint()},
+  toggle(){this.interacted=true;
+    if(this.on||this.pref()&&this.audio){localStorage.setItem("wg_sound","off");this.stop()}
+    else{localStorage.setItem("wg_sound","on");this.playDesired()}},
+  paint(){const b=$("#soundBtn");if(b)b.textContent=this.on?"♪ Sound On":"♪ Sound Off";
+    const v=$("#volSlider");if(v&&document.activeElement!==v)v.value=this.custVol()}};
 function renderExpired(p){
   const customer=p.get("c")||"Customer",studio=p.get("st")||STUDIO_DEFAULT;
   const wa=(p.get("w")||"9548486659").replace(/\D/g,"").slice(-10);
@@ -742,7 +852,28 @@ function renderExpired(p){
   '<div class="btn-row" style="justify-content:center;margin-top:20px"><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/91'+wa+'?text='+
   encodeURIComponent("Namaste, main "+customer+" — meri photo selection gallery ka link band ho gaya hai, please samay badha dijiye.")+
   '">WhatsApp Par Photographer Ko Bolo</a></div></div></div>'}
+function renderClosed(p){
+  const customer=p.get("c")||"Customer",studio=p.get("st")||STUDIO_DEFAULT;
+  const wa=(p.get("w")||"9548486659").replace(/\D/g,"").slice(-10);
+  let cats=[];try{cats=JSON.parse(p.get("cats")||"[]")}catch(e){}
+  const theme=themeKey(cats.length?cats[0].n:"Wedding");
+  document.body.dataset.theme=theme;document.title=customer+" — Jeetu Photo Studio Photo Selection";
+  $("#app").innerHTML='<div class="toran">'+toranSVG(theme)+'</div><div class="lock"><div class="lock-card">'+
+  logoImg("logo-lock")+'<div class="fn-label">Photo Selection Gallery</div><h1>'+esc(customer)+'</h1>'+
+  '<div class="cust-name">'+esc(studio)+'</div><div class="rule"><span></span></div>'+
+  '<p style="color:#145c2e;font-weight:700;font-size:1.15rem">✓ Selection already submitted</p>'+
+  '<p style="color:var(--muted);margin-top:8px">Ye gallery link band ho gaya hai kyunki aapki selection mil chuki hai. Kuch badalna ho to photographer se sampark karein — wo link dobara khol denge.</p>'+
+  '<div class="btn-row" style="justify-content:center;margin-top:20px"><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/91'+wa+'?text='+
+  encodeURIComponent("Namaste, main "+customer+" — maine photo selection submit kar di hai. Kuch badalna hai, please gallery link dobara khol dijiye.")+
+  '">WhatsApp Par Photographer Ko Bolo</a></div></div></div>'}
+function submittedKey(p){const code=p.get("code");
+  if(code)return "wg_submitted_"+code;
+  let cats=[];try{cats=JSON.parse(p.get("cats")||"[]")}catch(e){}
+  return "wg_submitted_"+cats.map(c=>c.f).join("_")}
 function renderCustomer(p){
+  if(p.get("closed")==="1"){localStorage.setItem(submittedKey(p),"1");renderClosed(p);return}
+  if(p.get("code"))localStorage.removeItem(submittedKey(p));
+  else if(localStorage.getItem(submittedKey(p))==="1"){renderClosed(p);return}
   if(isExpired(p.get("exp"))){renderExpired(p);return}
   const ph=p.get("ph");
   if(ph&&sessionStorage.getItem("wg_unlock_"+ph)!=="1"){renderPinLock(p,ph);return}
@@ -774,12 +905,13 @@ function renderCustomerGallery(p){
   document.title=customer+" — Jeetu Photo Studio Photo Selection";
   const selKey="wg_sel_"+cats.map(c=>c.f).join("_");
   const selected=new Set(loadJSON(selKey,[]));
-  const state={cats:cats.map(c=>({name:c.n,folder:c.f,files:[],loaded:false,error:false})),
+  const state={cats:cats.map(c=>({name:c.n,folder:c.f,music:c.m||"",musicVol:clampVolume(c.mv,25),files:[],loaded:false,error:false})),
     active:cats.length===1?0:"all",selOnly:false,shown:0,list:[],lbIdx:0};
   const firstTheme=themeKey(cats.length?cats[0].n:"Wedding");
   document.body.dataset.theme=firstTheme;
   $("#app").innerHTML=
-  '<button class="sound-btn" id="soundBtn">♪ Sound Off</button>'+
+  '<div class="sound-wrap"><button class="sound-btn" id="soundBtn">♪ Sound Off</button>'+
+  '<input type="range" id="volSlider" min="0" max="100" value="'+Sound.custVol()+'" aria-label="Volume"></div>'+
   '<div class="toran" id="toran">'+toranSVG(firstTheme)+'</div>'+
   '<header class="cust-head">'+logoImg("logo-cust")+'<div class="fn-label" id="fnLabel"></div><h1 id="custTitle"></h1>'+
   '<div class="cust-name">'+esc(customer)+' &nbsp;·&nbsp; '+esc(studio)+'</div>'+
@@ -808,8 +940,13 @@ function renderCustomerGallery(p){
     el.innerHTML='<span class="exp-chip'+(urgent?" urgent":"")+'">'+esc(remainingText(exp))+'</span>'};
   paintExp();if(exp)setInterval(paintExp,30000);
   $("#soundBtn").onclick=e=>{e.stopPropagation();Sound.toggle()};
+  $("#volSlider").oninput=e=>{e.stopPropagation();Sound.setCustVol(e.target.value)};
+  $("#volSlider").onclick=e=>e.stopPropagation();
+  function musicForActive(){const c=state.active==="all"?state.cats[0]:state.cats[state.active];
+    Sound.setDesired(c?c.music:"",c?c.musicVol:25)}
+  musicForActive();
   document.addEventListener("pointerdown",function once(){document.removeEventListener("pointerdown",once);
-    if(Sound.pref())Sound.start()});
+    Sound.interacted=true;if(Sound.pref())Sound.start()});
   document.addEventListener("contextmenu",e=>{if(e.target.closest(".tile,.lb-frame"))e.preventDefault()});
 
   function saveSel(){localStorage.setItem(selKey,JSON.stringify([...selected]))}
@@ -829,7 +966,7 @@ function renderCustomerGallery(p){
       b.className="cat-card"+(val==="all"?" all-card":"")+(state.active===val?" on":"");
       b.innerHTML=(cover?'<img src="'+thumb(cover,600)+'" alt="" loading="lazy">':'<img alt="">')+
         '<div class="cn">'+esc(label)+'</div><div class="cc">'+count+' photos</div>';
-      b.onclick=()=>{state.active=val;state.selOnly=false;$("#btnSelOnly").textContent="Selected Dekho";paintHead();paintTabs();renderGrid()};
+      b.onclick=()=>{state.active=val;state.selOnly=false;musicForActive();$("#btnSelOnly").textContent="Selected Dekho";paintHead();paintTabs();renderGrid()};
       box.appendChild(b)};
     if(state.cats.length>1)mk("All — Saari Photos",allFiles().length,(allFiles()[0]||{}).id,"all");
     state.cats.forEach((c,i)=>mk(c.name,c.loaded?c.files.length:"…",(c.files[0]||{}).id,i))}
@@ -896,16 +1033,12 @@ function renderCustomerGallery(p){
   $("#lb").addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;
     if(Math.abs(dx)>50)(dx<0?$("#lbNext"):$("#lbPrev")).click();tx=null},{passive:true});
   /* selection send */
-  function selectionText(){const lines=["Photo Selection — "+customer+" gallery","Namaste, main "+customer+" — meri select ki hui photos:",""];let total=0;
-    state.cats.forEach((c,ci)=>{const sel=c.files.filter(f=>selected.has(ci+":"+f.id));
-      if(!sel.length)return;total+=sel.length;
-      lines.push(c.name+" ("+sel.length+" photos):");
-      sel.forEach((f,i)=>lines.push((i+1)+". "+f.name));lines.push("")});
-    lines.push("Kul select hui: "+total+" photos");lines.push("");lines.push("— "+studio);return{txt:lines.join("\n"),total:total}}
   function groupedSelection(){return state.cats.map((c,ci)=>{
       const sel=c.files.filter(f=>selected.has(ci+":"+f.id));
-      return{name:c.name,count:sel.length,files:sel.map(f=>f.name),thumbs:sel.map(f=>f.id)}})
+      return{name:c.name,folder:c.folder,count:sel.length,files:sel.map(f=>f.name),
+        items:sel.map(f=>({name:f.name,id:f.id})),thumbs:sel.map(f=>f.id)}})
       .filter(g=>g.count>0)}
+  function selectionText(note){return englishSelectionText(customer,studio,groupedSelection(),note||"")}
   function openReview(){const groups=groupedSelection();
     const total=groups.reduce((a,g)=>a+g.count,0);
     if(!total){toast("Pehle kuch photos select karo, dil wala button dabao");return}
@@ -917,38 +1050,51 @@ function renderCustomerGallery(p){
     '<div class="field" style="margin-top:18px"><label class="f">Tumhara Naam</label><input type="text" id="revName" value="'+esc(customer)+'"></div>'+
     '<div class="field"><label class="f">Kuch kehna hai to yahan likho (optional)</label><textarea id="revNote" placeholder="e.g. Album ke cover ke liye pehli wali photo rakhna"></textarea></div>'+
     '<div class="err" id="revErr"></div>'+
-    '<div class="btn-row"><button class="btn btn-ghost" id="revBack">Wapas — Aur Photo Chuno</button>'+
-    '<button class="btn btn-wa" id="revSubmit" style="flex:1">Submit Karo — WhatsApp Par Bhi Bhej Do</button></div>'+
-    '<p style="color:var(--muted);margin-top:10px;font-size:.92rem;text-align:center">Ek hi button se selection photographer ke paas submit bhi hogi aur WhatsApp par bhi chali jayegi.</p>';
+    '<div class="btn-row"><button class="btn btn-ghost" id="revBack">Back — Choose More Photos</button>'+
+    '<button class="btn btn-wa" id="revSubmit" style="flex:1">Submit Selection</button></div>'+
+    '<p style="color:var(--muted);margin-top:10px;font-size:.92rem;text-align:center">After submitting, you will get a confirmation and a WhatsApp share button. Please note: once submitted, this gallery link will close.</p>';
     $("#review").classList.add("open");document.body.style.overflow="hidden";$("#review").scrollTop=0;
     $("#revBack").onclick=closeReview;
     $("#revSubmit").onclick=submitSelection}
   function closeReview(){$("#review").classList.remove("open");document.body.style.overflow=""}
-  function submitSelection(){const btn=$("#revSubmit");btn.disabled=true;btn.textContent="Bhej rahe hain…";
-    const groups=groupedSelection();const s=selectionText();
-    const payload={gallery:customer,customer:($("#revName").value.trim()||customer),studio:studio,
-      note:$("#revNote").value.trim(),submittedAt:new Date().toISOString(),
-      total:groups.reduce((a,g)=>a+g.count,0),
-      categories:groups.map(g=>({name:g.name,count:g.count,files:g.files}))};
-    const win=window.open("","_blank");
-    combinedSubmit(()=>fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}).then(r=>r.json()),wa,s.txt)
-    .then(res=>{
-      if(win&&!win.closed)win.location.href=res.waUrl;
-      showDone(res.confirmed,res.waUrl)})}
-  function showDone(confirmed,waLink){const s=selectionText();
-    $("#reviewIn").innerHTML='<div style="text-align:center;padding:40px 0">'+logoImg("logo-done")+'<div class="fn-label">Dhanyavaad</div>'+
-    '<h2 style="font-size:3rem">Selection bhej di gayi hai</h2>'+
+  function submitSelection(){const btn=$("#revSubmit");btn.disabled=true;btn.textContent="Sending your selection…";
+    const groups=groupedSelection();
+    const note=$("#revNote").value.trim();
+    const name=$("#revName").value.trim()||customer;
+    const payload=buildSubmission({gallery:customer,customer:name,studio:studio,note:note,
+      code:p.get("code")||"",catsConfig:cats,groups:groups});
+    const s=selectionText(note);
+    fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})
+    .then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error("bad");return true})
+    .catch(()=>false)
+    .then(confirmed=>{
+      if(!confirmed){showDone(false,waUrl(wa,s.txt),groups,s);return}
+      localStorage.setItem(submittedKey(p),"1");
+      const code=p.get("code");
+      const done=()=>showDone(true,waUrl(wa,s.txt),groups,s);
+      if(code){fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body:JSON.stringify({action:"closeGallery",code:code,customer:customer})})
+        .then(r=>r.json()).catch(()=>null).then(done)}
+      else done()})}
+  function showDone(confirmed,waLink,groups,s){
+    $("#reviewIn").innerHTML='<div class="done-card">'+logoImg("logo-done")+
+    '<div class="done-check">✓</div>'+
+    '<h2>Your Selection Has Been Sent</h2>'+
+    '<p style="color:#2c5c3a;margin:12px auto 4px;max-width:480px">Thank you! Your <b>'+s.total+' selected photos</b> '+
+    (confirmed?'have reached the photographer.':'are ready to send.')+
+    ' Please tap the WhatsApp button below to share your confirmation record.</p>'+
+    '<div class="done-sum">'+groups.map(g=>'<span>'+esc(g.name)+': '+g.count+'</span>').join("")+
+    '<span>Total: '+s.total+' photos</span></div>'+
     (confirmed
-      ?'<p style="color:var(--muted);margin:12px auto 26px;max-width:460px">Tumhari <b>'+s.total+' photos</b> ki selection photographer ko mil gayi hai, aur WhatsApp bhi khul gaya hai — wahan <b>Send</b> daba dena. Album banne par photographer tumhe bata dega.</p>'
-      :'<p style="color:var(--muted);margin:12px auto 26px;max-width:460px">WhatsApp khul gaya hai — wahan <b>Send</b> dabate hi tumhari <b>'+s.total+' photos</b> ki list photographer ko mil jayegi.</p>'+
-       '<div class="err" style="display:block;text-align:left">Backend submit abhi chalu nahi hai (photographer ka ek baar ka update baaki hai), isliye selection abhi WhatsApp se hi gayi hai. Photographer ko WhatsApp par bata do ki selection bhej di hai.</div>')+
-    '<div class="btn-row" style="max-width:560px;margin:18px auto 0">'+
-    '<a class="btn btn-wa" target="_blank" rel="noopener" href="'+esc(waLink||waUrl(wa,s.txt))+'">WhatsApp Phir Se Kholo</a>'+
-    '<button class="btn btn-ghost" id="doneBack">Selection Badalni Hai</button></div>'+
-    '<p style="color:var(--muted);margin-top:16px;font-size:.92rem">Selection badal kar dobara bhej sakte ho, nayi wali hi final mani jayegi.</p>'+
-    '<p class="serif" style="color:var(--deep);font-size:1.3rem;font-weight:700;margin-top:18px">— '+esc(studio)+'</p></div>';
+      ?'<p style="color:var(--muted);font-size:.94rem;margin-bottom:18px">This gallery link is now closed. If you want to change anything, please call or WhatsApp the photographer — they will reopen it for you.</p>'
+      :'<div class="err" style="display:block;text-align:left;margin-bottom:18px">We could not save your selection online right now, so please <b>share it on WhatsApp</b> — that is how it will reach the photographer.</div>')+
+    '<a class="btn btn-wa btn-wa-big" target="_blank" rel="noopener" href="'+esc(waLink)+'">Share on WhatsApp</a>'+
+    '<div class="btn-row" style="margin-top:12px"><button class="btn btn-ghost" id="doneCopy">Copy List</button>'+
+    (confirmed?"":'<button class="btn btn-gold" id="doneRetry">Try Submit Again</button>')+'</div>'+
+    '<p class="serif" style="color:var(--deep);font-size:1.3rem;font-weight:700;margin-top:20px">— '+esc(studio)+'</p></div>';
     $("#review").scrollTop=0;
-    $("#doneBack").onclick=closeReview}
+    $("#doneCopy").onclick=()=>copyText(s.txt,"Selection list copy ho gayi");
+    const retry=$("#doneRetry");if(retry)retry.onclick=openReview}
   $("#btnSend").onclick=openReview;
   $("#btnCopyList").onclick=()=>{const s=selectionText();
     if(!s.total){toast("Pehle kuch photos select karo");return}
@@ -983,7 +1129,7 @@ function renderShortGallery(code){
   if(!/^[a-z0-9]{4,12}$/.test(code)){fail();return}
   jsonpUrl(SCRIPT_URL+"?action=gallery&code="+encodeURIComponent(code))
   .then(d=>{if(!d||!d.ok||!d.config||!Array.isArray(d.config.cats)||!d.config.cats.length)throw new Error("bad");
-    renderCustomer(configToParams(d.config))})
+    renderCustomer(configToParams(d.config,code))})
   .catch(fail)}
 /* router */
 (function(){const raw=location.hash.replace(/^#/,"");
